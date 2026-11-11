@@ -1,0 +1,3053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#0c0d12" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Crect width='26' height='26' rx='6' fill='%230c0d12'/%3E%3Cpath d='M13 2.5 L22.5 13 L13 23.5 L3.5 13 Z' stroke='%23e2b84a' stroke-width='1.4' fill='rgba(226,184,74,0.08)'/%3E%3Cpath d='M13 7.2 L18.2 13 L13 18.8 L7.8 13 Z' fill='%23e2b84a'/%3E%3C/svg%3E" />
+  <title>Arena Tracker — MTG Arena Match Log</title>
+  <style>
+    :root {
+      --bg: #0c0d12;
+      --bg-2: #12141c;
+      --surface: #181b26;
+      --surface-2: #1f2330;
+      --surface-3: #272c3c;
+      --line: #2e3448;
+      --line-strong: #3d4560;
+      --text: #efece3;
+      --text-dim: #b7b3a8;
+      --muted: #8c887c;
+      --gold: #e2b84a;
+      --gold-soft: rgba(226, 184, 74, 0.16);
+      --gold-line: rgba(226, 184, 74, 0.45);
+      --win: #5dca8e;
+      --win-bg: rgba(93, 202, 142, 0.14);
+      --loss: #e06c6c;
+      --loss-bg: rgba(224, 108, 108, 0.14);
+      --focus: #8bb4ff;
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --font: "Segoe UI", ui-sans-serif, system-ui, -apple-system, sans-serif;
+      --serif: Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif;
+      --bronze: #cd8a4a;
+      --silver: #c5ccd6;
+      --gold-r: #e2b84a;
+      --platinum: #7ec8e3;
+      --diamond: #5eead4;
+      --mythic: #d4a0ff;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      background:
+        radial-gradient(1200px 500px at 50% -80px, rgba(226, 184, 74, 0.08), transparent 60%),
+        radial-gradient(800px 400px at 100% 0%, rgba(88, 70, 160, 0.12), transparent 50%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    img, svg { display: block; }
+
+    .wrap {
+      width: min(1180px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 20px 0 72px;
+    }
+
+    header.app-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+    .mark {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: linear-gradient(160deg, #2a2418, #16141c);
+      border: 1px solid var(--gold-line);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 0 3px var(--gold-soft), var(--shadow);
+      flex-shrink: 0;
+    }
+    .brand h1 {
+      font-family: var(--serif);
+      font-weight: 600;
+      font-size: 1.7rem;
+      letter-spacing: 0.01em;
+      margin: 0;
+      line-height: 1.1;
+    }
+    .brand h1 span { color: var(--gold); }
+    .brand p {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .head-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 12px;
+      min-height: 40px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: background .15s, border-color .15s, transform .1s;
+    }
+    .btn:hover { background: var(--surface-3); border-color: var(--line-strong); }
+    .btn:active { transform: translateY(1px); }
+    .btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .btn-gold {
+      background: linear-gradient(180deg, #f0c85c, #c8962a);
+      color: #1a1408;
+      border-color: #f3d47a;
+    }
+    .btn-gold:hover { background: linear-gradient(180deg, #f6d36f, #d4a334); }
+    .btn-ghost { background: transparent; }
+    .btn-danger {
+      background: var(--loss-bg);
+      border-color: rgba(224, 108, 108, 0.45);
+      color: #ffb4b4;
+    }
+    .btn-danger:hover { background: rgba(224, 108, 108, 0.28); }
+    .btn[disabled] { opacity: 0.5; cursor: not-allowed; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent 40%), var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .card h2, .section-title {
+      font-family: var(--serif);
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin: 0;
+      letter-spacing: 0.01em;
+    }
+    .card-h {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 16px 16px 0;
+    }
+    .card-h p { margin: 0; color: var(--muted); font-size: 0.8rem; }
+
+    form#match-form { padding: 14px 16px 16px; display: grid; gap: 12px; }
+
+    .field { display: grid; gap: 6px; }
+    .field label, .lbl {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .row { display: grid; gap: 10px; }
+    .row-2 { grid-template-columns: 1fr 1fr; }
+    .row-3 { grid-template-columns: 1fr 1fr 1fr; }
+    @media (max-width: 520px) {
+      .row-2, .row-3 { grid-template-columns: 1fr; }
+      .rank-tier-row { grid-template-columns: 1fr !important; }
+    }
+
+    input[type="text"], input[type="date"], input[type="search"], textarea, select {
+      width: 100%;
+      background: var(--bg-2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      min-height: 44px;
+      color: var(--text);
+      caret-color: var(--gold);
+    }
+    textarea { min-height: 68px; resize: vertical; }
+    input:focus, textarea:focus, select:focus {
+      outline: 2px solid var(--focus);
+      outline-offset: 1px;
+      border-color: transparent;
+    }
+    input::placeholder, textarea::placeholder { color: #6e6a62; }
+
+    .seg {
+      display: flex;
+      background: var(--bg-2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .seg button {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      color: var(--text-dim);
+      border-radius: 8px;
+      min-height: 38px;
+      font-weight: 650;
+      padding: 6px 8px;
+    }
+    .seg button[aria-pressed="true"] {
+      background: var(--surface-3);
+      color: var(--text);
+      box-shadow: 0 1px 0 rgba(255,255,255,0.04);
+    }
+    .seg.winloss button[data-val="Win"][aria-pressed="true"] {
+      background: var(--win-bg);
+      color: var(--win);
+    }
+    .seg.winloss button[data-val="Loss"][aria-pressed="true"] {
+      background: var(--loss-bg);
+      color: var(--loss);
+    }
+
+    .pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill {
+      border: 1px solid var(--line);
+      background: var(--bg-2);
+      color: var(--text-dim);
+      border-radius: 999px;
+      padding: 6px 11px;
+      min-height: 36px;
+      font-weight: 650;
+      font-size: 0.86rem;
+    }
+    .pill[aria-pressed="true"] {
+      color: #1a1408;
+      border-color: transparent;
+    }
+    .pill[data-rank="Bronze"][aria-pressed="true"] { background: var(--bronze); }
+    .pill[data-rank="Silver"][aria-pressed="true"] { background: var(--silver); }
+    .pill[data-rank="Gold"][aria-pressed="true"] { background: var(--gold-r); }
+    .pill[data-rank="Platinum"][aria-pressed="true"] { background: var(--platinum); }
+    .pill[data-rank="Diamond"][aria-pressed="true"] { background: var(--diamond); }
+    .pill[data-rank="Mythic"][aria-pressed="true"] { background: var(--mythic); }
+    .pill.tier[aria-pressed="true"] { background: var(--gold); color: #1a1408; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--text-dim);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      min-height: 30px;
+    }
+    .chip:hover { border-color: var(--gold-line); color: var(--text); }
+
+    .score-grid {
+      display: grid;
+      gap: 8px;
+    }
+    .score-grid.bo1 { grid-template-columns: 1fr 1fr; }
+    .score-grid.bo3 { grid-template-columns: repeat(4, 1fr); }
+    @media (max-width: 520px) {
+      .score-grid.bo3 { grid-template-columns: 1fr 1fr; }
+    }
+    .score-btn {
+      border: 1px solid var(--line);
+      background: var(--bg-2);
+      border-radius: 12px;
+      min-height: 64px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: 0.02em;
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      gap: 0;
+      line-height: 1.15;
+    }
+    .score-btn small {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .score-btn.good[aria-pressed="true"] {
+      background: var(--win-bg);
+      border-color: rgba(93, 202, 142, 0.55);
+      color: var(--win);
+    }
+    .score-btn.bad[aria-pressed="true"] {
+      background: var(--loss-bg);
+      border-color: rgba(224, 108, 108, 0.55);
+      color: var(--loss);
+    }
+    .score-btn:hover { border-color: var(--line-strong); }
+
+    .edit-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(139, 180, 255, 0.1);
+      border: 1px solid rgba(139, 180, 255, 0.3);
+      color: #c9dbff;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.88rem;
+    }
+    .edit-banner.on { display: flex; }
+
+    .form-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .form-actions .btn-gold { flex: 1; min-height: 46px; font-size: 1rem; }
+
+    .stats-col { display: grid; gap: 16px; }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      padding: 16px;
+    }
+    @media (max-width: 700px) {
+      .kpis { grid-template-columns: 1fr 1fr; }
+    }
+    .kpi {
+      background: var(--bg-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 12px 10px;
+      min-height: 92px;
+    }
+    .kpi .k { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
+    .kpi .v {
+      font-family: var(--serif);
+      font-size: 1.7rem;
+      margin-top: 4px;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi .s { color: var(--muted); font-size: 0.78rem; margin-top: 4px; }
+    .kpi .v.win { color: var(--win); }
+    .kpi .v.loss { color: var(--loss); }
+
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+      gap: 8px;
+      padding: 0 16px 12px;
+      align-items: end;
+    }
+    @media (max-width: 900px) {
+      .filters { grid-template-columns: 1fr 1fr; }
+    }
+
+    .chart-wrap { padding: 4px 16px 16px; }
+    #chart { width: 100%; min-height: 190px; }
+    #chart svg { width: 100%; height: auto; overflow: visible; }
+    .legend {
+      display: flex; gap: 14px; justify-content: flex-end;
+      font-size: 0.75rem; color: var(--muted); margin: 0 0 4px;
+    }
+    .legend i { display: inline-block; width: 16px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+    .legend .cum { background: var(--gold); }
+    .legend .roll { background: #8bb4ff; }
+
+    .empty-hint {
+      color: var(--muted);
+      text-align: center;
+      padding: 28px 16px;
+      font-size: 0.95rem;
+    }
+    .empty-hint strong { color: var(--text-dim); display: block; font-family: var(--serif); font-size: 1.15rem; margin-bottom: 6px; font-weight: 600; }
+
+    .breakdowns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 700px) {
+      .breakdowns { grid-template-columns: 1fr; }
+    }
+    .mini { padding-bottom: 10px; }
+    .mini .card-h { padding-bottom: 8px; }
+
+    table.data {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      font-variant-numeric: tabular-nums;
+    }
+    table.data th, table.data td {
+      text-align: left;
+      padding: 7px 12px;
+      border-top: 1px solid var(--line);
+      vertical-align: top;
+    }
+    table.data th { color: var(--muted); font-size: 0.72rem; letter-spacing: 0.05em; text-transform: uppercase; font-weight: 700; }
+    table.data td.num, table.data th.num { text-align: right; }
+    table.data tr:hover td { background: rgba(255,255,255,0.02); }
+    .wr-bar {
+      display: inline-block;
+      height: 6px;
+      width: 52px;
+      background: var(--surface-3);
+      border-radius: 99px;
+      overflow: hidden;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    .wr-bar > span { display: block; height: 100%; background: var(--gold); border-radius: 99px; }
+
+    .matrix-wrap { overflow-x: auto; padding: 0 8px 12px; }
+    table.matrix { min-width: 100%; }
+    table.matrix th, table.matrix td { text-align: center; white-space: nowrap; padding: 6px 8px; }
+    table.matrix th:first-child, table.matrix td:first-child { text-align: left; position: sticky; left: 0; background: var(--surface); }
+    .cell-wr { font-weight: 700; font-variant-numeric: tabular-nums; }
+    .cell-wr small { display: block; color: var(--muted); font-weight: 600; }
+
+    .history { margin-top: 20px; }
+    .history .card-h { padding-bottom: 8px; }
+    .hist-tools {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 0 16px 12px;
+      align-items: center;
+    }
+    .hist-tools input[type="search"] { max-width: 320px; flex: 1; }
+
+    .hist-table-wrap { overflow-x: auto; }
+    table.history-table { width: 100%; }
+    table.history-table th button {
+      border: 0; background: none; color: var(--muted);
+      font-size: 0.72rem; letter-spacing: 0.05em; text-transform: uppercase;
+      font-weight: 700; padding: 0; min-height: 0;
+    }
+    table.history-table th button:hover { color: var(--text); }
+    table.history-table th[aria-sort="ascending"] button::after { content: " \25B2"; color: var(--gold); }
+    table.history-table th[aria-sort="descending"] button::after { content: " \25BC"; color: var(--gold); }
+    .tag {
+      display: inline-flex; align-items: center;
+      border-radius: 999px; padding: 2px 8px;
+      font-size: 0.75rem; font-weight: 700;
+      border: 1px solid var(--line);
+      color: var(--text-dim);
+      white-space: nowrap;
+    }
+    .tag.win { background: var(--win-bg); color: var(--win); border-color: transparent; }
+    .tag.loss { background: var(--loss-bg); color: var(--loss); border-color: transparent; }
+    .rank-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+    .notes-preview { color: var(--muted); font-size: 0.8rem; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .row-actions { display: flex; gap: 6px; }
+    .icon-btn {
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      border-radius: 8px;
+      min-height: 34px;
+      min-width: 34px;
+      padding: 0 8px;
+      color: var(--text-dim);
+      font-size: 0.8rem;
+      font-weight: 650;
+    }
+    .icon-btn:hover { color: var(--text); }
+
+    /* Mobile stacked history */
+    @media (max-width: 720px) {
+      .hist-tools input[type="search"] { max-width: none; }
+      table.history-table, table.history-table thead, table.history-table tbody,
+      table.history-table th, table.history-table td, table.history-table tr { display: block; }
+      table.history-table thead { display: none; }
+      table.history-table tr {
+        padding: 12px 14px;
+        border-top: 1px solid var(--line);
+      }
+      table.history-table td {
+        border: 0;
+        padding: 2px 0;
+      }
+      table.history-table td::before {
+        content: attr(data-label);
+        display: inline-block;
+        width: 96px;
+        color: var(--muted);
+        font-size: 0.7rem;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        font-weight: 700;
+      }
+      table.history-table td.actions-td::before { display: none; }
+      .notes-preview { max-width: none; white-space: normal; }
+    }
+
+    footer.app-foot {
+      margin-top: 22px;
+      color: var(--muted);
+      font-size: 0.8rem;
+      text-align: center;
+    }
+
+    /* Modal + toast */
+    .overlay {
+      position: fixed; inset: 0;
+      background: rgba(6, 7, 10, 0.64);
+      display: none;
+      place-items: center;
+      z-index: 40;
+      padding: 20px;
+    }
+    .overlay.on { display: grid; }
+    .modal {
+      width: min(420px, 100%);
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .modal h3 { font-family: var(--serif); margin: 0 0 8px; font-size: 1.2rem; }
+    .modal p { margin: 0 0 16px; color: var(--text-dim); }
+    .modal .form-actions { justify-content: flex-end; }
+
+    #toasts {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      display: grid;
+      gap: 8px;
+      z-index: 50;
+      width: min(320px, calc(100% - 32px));
+    }
+    .toast {
+      background: var(--surface-2);
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      padding: 10px 12px;
+      box-shadow: var(--shadow);
+      font-size: 0.9rem;
+      animation: pop .2s ease-out;
+    }
+    @keyframes pop { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+
+    .sr-only {
+      position: absolute;
+      width: 1px; height: 1px;
+      padding: 0; margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .lookup-card {
+      margin-bottom: 20px;
+      position: sticky;
+      top: 8px;
+      z-index: 30;
+      background: linear-gradient(180deg, rgba(226,184,74,0.06), transparent 42%), var(--surface);
+      border-color: var(--gold-line);
+    }
+    .lookup-bar {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 12px 20px;
+      align-items: center;
+      padding: 14px 16px;
+    }
+    @media (max-width: 720px) {
+      .lookup-bar { grid-template-columns: 1fr; }
+    }
+    .lookup-copy h2 {
+      font-family: var(--serif);
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin: 0;
+    }
+    .lookup-copy p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+    .lookup-search { position: relative; }
+    #lookup-q {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 44px 10px 12px;
+      font-size: 1.02rem;
+      border-color: var(--gold-line);
+      background: var(--bg-2);
+      border-radius: 10px;
+    }
+    #lookup-q::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+    .lookup-clear {
+      position: absolute;
+      right: 6px;
+      top: 8px;
+      width: 32px;
+      height: 32px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 1.4rem;
+      line-height: 1;
+      padding: 0;
+    }
+    .lookup-clear:hover { color: var(--text); background: var(--surface-3); }
+    .lookup-suggest {
+      position: absolute;
+      left: 0; right: 0;
+      top: calc(100% + 4px);
+      margin: 0;
+      padding: 4px;
+      list-style: none;
+      background: var(--surface-2);
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      max-height: 240px;
+      overflow-y: auto;
+      z-index: 32;
+    }
+    .lookup-suggest li {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: baseline;
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 650;
+    }
+    .lookup-suggest li:hover,
+    .lookup-suggest li[aria-selected="true"] {
+      background: var(--gold-soft);
+      color: var(--text);
+    }
+    .lookup-suggest .meta { color: var(--muted); font-size: 0.78rem; font-weight: 600; }
+
+    #lookup-results {
+      padding: 12px 16px 16px;
+      border-top: 1px solid var(--line);
+    }
+    .lookup-empty {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .lookup-profile-h {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .lookup-profile-h strong {
+      font-family: var(--serif);
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+    .lookup-profile-h span { color: var(--muted); font-size: 0.82rem; }
+    .lookup-kpis {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 520px) {
+      .lookup-kpis { grid-template-columns: 1fr; }
+    }
+    .lookup-kpi {
+      background: var(--bg-2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .lookup-kpi .k { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
+    .lookup-kpi .v { font-family: var(--serif); font-size: 1.25rem; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .lookup-kpi .s { color: var(--muted); font-size: 0.78rem; margin-top: 2px; }
+    .lookup-subh {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 12px 0 6px;
+    }
+    .lookup-matches { max-height: 220px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
+    .lookup-matches table { margin: 0; }
+    .lookup-matches td, .lookup-matches th { padding: 6px 10px; }
+
+
+    .left-col { display: grid; gap: 16px; min-width: 0; }
+
+    .cat-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin: -4px 0 16px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 4px;
+      width: max-content;
+      max-width: 100%;
+    }
+    .cat-tabs button {
+      border: 0;
+      background: transparent;
+      color: var(--text-dim);
+      min-height: 42px;
+      padding: 8px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+    .cat-tabs button:hover { color: var(--text); }
+    .cat-tabs button[aria-pressed="true"] {
+      background: linear-gradient(180deg, #f0c85c, #c8962a);
+      color: #1a1408;
+    }
+
+    .filters {
+      grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+    }
+
+    .color-pips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .color-pips button {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-weight: 800;
+      font-size: 0.95rem;
+      border: 2px solid rgba(255,255,255,0.12);
+      opacity: 0.38;
+      padding: 0;
+      line-height: 1;
+    }
+    .color-pips button[aria-pressed="true"] {
+      opacity: 1;
+      box-shadow: 0 0 0 2px var(--gold-soft), 0 0 0 3px var(--gold-line);
+    }
+    .color-pips button[data-color="W"] { background: #f3f0d8; color: #3a3420; }
+    .color-pips button[data-color="U"] { background: #1e6aa8; color: #fff; }
+    .color-pips button[data-color="B"] { background: #2a2433; color: #e6dcc8; }
+    .color-pips button[data-color="R"] { background: #c2342a; color: #fff; }
+    .color-pips button[data-color="G"] { background: #157a3e; color: #fff; }
+    .color-code {
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      min-width: 3.2em;
+      color: var(--gold);
+      font-variant: small-caps;
+    }
+
+    .run-status {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 14px 16px 0;
+    }
+    .run-record {
+      font-family: var(--serif);
+      font-size: 1.7rem;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+    .run-meta { color: var(--muted); font-size: 0.82rem; }
+    .run-body { padding: 12px 16px 16px; display: grid; gap: 10px; }
+    .run-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag.cat-c, .tag.cat-l {
+      border: 1px solid var(--line);
+      background: var(--bg-2);
+      color: var(--text-dim);
+      font-size: 0.7rem;
+    }
+    .tag.cat-l { border-color: rgba(226,184,74,0.35); color: var(--gold); }
+
+    #runs-panel { margin-top: 16px; }
+
+    #import-file { display: none; }
+    .hidden, [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="app-head">
+      <div class="brand">
+        <div class="mark" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+            <path d="M13 2.5 L22.5 13 L13 23.5 L3.5 13 Z" stroke="#e2b84a" stroke-width="1.4" fill="rgba(226,184,74,0.08)"/>
+            <path d="M13 7.2 L18.2 13 L13 18.8 L7.8 13 Z" fill="#e2b84a"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Arena <span>Tracker</span></h1>
+          <p>Match log &amp; climb stats for MTG Arena · Standard</p>
+        </div>
+      </div>
+      <div class="head-actions">
+        <button type="button" class="btn btn-ghost" id="btn-export-json">Export JSON</button>
+        <button type="button" class="btn btn-ghost" id="btn-export-csv">Export CSV</button>
+        <button type="button" class="btn" id="btn-import">Import JSON</button>
+        <input type="file" id="import-file" accept="application/json,.json" />
+      </div>
+    </header>
+
+    <div class="cat-tabs" id="cat-tabs" role="tablist" aria-label="Format category">
+      <button type="button" role="tab" data-cat="Constructed" aria-pressed="true" id="tab-constructed">Constructed</button>
+      <button type="button" role="tab" data-cat="Limited" aria-pressed="false" id="tab-limited">Limited</button>
+      <button type="button" role="tab" data-cat="All" aria-pressed="false" id="tab-all">All</button>
+    </div>
+
+    <section class="card lookup-card" id="lookup-card">
+      <div class="lookup-bar">
+        <div class="lookup-copy">
+          <h2>Opponent lookup</h2>
+          <p>See their decks mid-match</p>
+        </div>
+        <div class="lookup-search">
+          <label class="sr-only" for="lookup-q">Search opponent username</label>
+          <input type="search" id="lookup-q" placeholder="Type an opponent’s Arena username…" autocomplete="off" spellcheck="false" maxlength="40" aria-autocomplete="list" aria-controls="lookup-suggest" aria-expanded="false" />
+          <button type="button" class="lookup-clear hidden" id="lookup-clear" aria-label="Clear opponent lookup">&times;</button>
+          <ul class="lookup-suggest" id="lookup-suggest" role="listbox" hidden></ul>
+        </div>
+      </div>
+      <div id="lookup-results" hidden></div>
+    </section>
+
+    <div class="layout">
+      <div class="left-col">
+      <section class="card hidden" id="run-card">
+        <div class="run-status">
+          <div>
+            <h2 style="margin:0">Event run</h2>
+            <p class="run-meta" id="run-meta">No open run</p>
+          </div>
+          <div class="run-record" id="run-record">—</div>
+        </div>
+        <div class="run-body">
+          <p id="run-empty-hint" class="run-meta" style="margin:0">Start a run to group this draft or sealed event. New Limited matches will attach automatically.</p>
+          <div id="run-open-fields" class="hidden">
+            <div class="row row-2">
+              <div class="field">
+                <label for="run-entry-gems">Entry gems</label>
+                <input type="number" id="run-entry-gems" min="0" step="1" placeholder="e.g. 1500" />
+              </div>
+              <div class="field">
+                <label for="run-entry-packs">Entry packs</label>
+                <input type="number" id="run-entry-packs" min="0" step="1" placeholder="0" />
+              </div>
+            </div>
+            <div class="row row-2">
+              <div class="field">
+                <label for="run-reward-gems">Reward gems</label>
+                <input type="number" id="run-reward-gems" min="0" step="1" placeholder="—" />
+              </div>
+              <div class="field">
+                <label for="run-reward-packs">Reward packs</label>
+                <input type="number" id="run-reward-packs" min="0" step="1" placeholder="—" />
+              </div>
+            </div>
+          </div>
+          <div class="run-actions">
+            <button type="button" class="btn btn-gold" id="btn-start-run">Start new run</button>
+            <button type="button" class="btn hidden" id="btn-finish-run">Mark run finished</button>
+          </div>
+        </div>
+      </section>
+      <section class="card" id="log-card">
+        <div class="card-h">
+          <h2 id="form-title">Log a match</h2>
+          <p id="form-sub">Fast entry · last deck &amp; rank remembered</p>
+        </div>
+        <form id="match-form" autocomplete="off">
+          <div class="edit-banner" id="edit-banner">
+            <span id="edit-banner-text">Editing a saved match</span>
+            <button type="button" class="btn btn-ghost" id="btn-cancel-edit">Cancel</button>
+          </div>
+
+          <div class="row row-2">
+            <div class="field">
+              <label for="f-date">Date</label>
+              <input type="date" id="f-date" required />
+            </div>
+            <div class="field">
+              <span class="lbl" id="type-label">Match type</span>
+              <div class="seg" id="f-type" role="group" aria-labelledby="type-label">
+                <button type="button" data-val="Bo1" aria-pressed="true">Bo1</button>
+                <button type="button" data-val="Bo3" aria-pressed="false">Bo3</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="lbl" id="rank-label">Rank when played</span>
+            <div class="pills" id="f-rank" role="group" aria-labelledby="rank-label"></div>
+          </div>
+          <div class="row row-2 rank-tier-row" id="rank-extra">
+            <div class="field" id="tier-wrap">
+              <span class="lbl" id="tier-label">Tier</span>
+              <div class="pills" id="f-tier" role="group" aria-labelledby="tier-label"></div>
+            </div>
+            <div class="field hidden" id="mythic-wrap">
+              <label for="f-mythic">Mythic % or # <span style="font-weight:600;letter-spacing:0;text-transform:none;color:#6e6a62">(optional)</span></label>
+              <input type="text" id="f-mythic" maxlength="24" placeholder="e.g. 85% or #420" />
+            </div>
+          </div>
+
+          <div id="constructed-fields">
+            <div class="field">
+              <label for="f-mydeck">My deck</label>
+              <input type="text" id="f-mydeck" list="list-mydecks" maxlength="80" placeholder="e.g. Izzet Lessons" />
+              <datalist id="list-mydecks"></datalist>
+              <div class="chips" id="mydeck-chips"></div>
+            </div>
+            <div class="field">
+              <label for="f-oppdeck">Opponent’s deck / archetype</label>
+              <input type="text" id="f-oppdeck" list="list-oppdecks" maxlength="80" placeholder="e.g. Dimir Midrange" />
+              <datalist id="list-oppdecks"></datalist>
+              <div class="chips" id="oppdeck-chips"></div>
+            </div>
+          </div>
+
+          <div id="limited-fields" class="hidden">
+            <div class="row row-2">
+              <div class="field">
+                <label for="f-event">Event type</label>
+                <select id="f-event"></select>
+              </div>
+              <div class="field">
+                <label for="f-set">Set</label>
+                <input type="text" id="f-set" list="list-sets" maxlength="40" placeholder="e.g. EOE or Edge of Eternities" />
+                <datalist id="list-sets"></datalist>
+              </div>
+            </div>
+            <div class="field">
+              <span class="lbl">My deck colors</span>
+              <div class="color-pips" id="f-mycolors" role="group" aria-label="My deck colors"></div>
+              <div class="row row-2" style="margin-top:8px">
+                <div class="field">
+                  <label for="f-archetype">Archetype <span style="font-weight:600;letter-spacing:0;text-transform:none;color:#6e6a62">(optional)</span></label>
+                  <input type="text" id="f-archetype" list="list-archetypes" maxlength="80" placeholder="e.g. Tempo, Ramp" />
+                  <datalist id="list-archetypes"></datalist>
+                </div>
+              </div>
+            </div>
+            <div class="field">
+              <span class="lbl">Opponent colors</span>
+              <div class="color-pips" id="f-oppcolors" role="group" aria-label="Opponent colors"></div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="f-oppuser">Opponent username</label>
+            <input type="text" id="f-oppuser" maxlength="40" placeholder="Arena username" />
+          </div>
+
+          <div class="field">
+            <span class="lbl">Game tally</span>
+            <div class="score-grid bo1" id="f-score" role="group" aria-label="Game tally"></div>
+          </div>
+
+          <div class="row row-2">
+            <div class="field">
+              <span class="lbl" id="result-label">Result</span>
+              <div class="seg winloss" id="f-result" role="group" aria-labelledby="result-label">
+                <button type="button" data-val="Win" aria-pressed="false">Win</button>
+                <button type="button" data-val="Loss" aria-pressed="false">Loss</button>
+              </div>
+            </div>
+            <div class="field">
+              <span class="lbl" id="pd-label">Game 1 play / draw <span style="font-weight:600;letter-spacing:0;text-transform:none">(optional)</span></span>
+              <div class="seg" id="f-playdraw" role="group" aria-labelledby="pd-label">
+                <button type="button" data-val="" aria-pressed="true">—</button>
+                <button type="button" data-val="Play" aria-pressed="false">Play</button>
+                <button type="button" data-val="Draw" aria-pressed="false">Draw</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="f-notes">Notes <span style="font-weight:600;letter-spacing:0;text-transform:none;color:#6e6a62">(optional)</span></label>
+            <textarea id="f-notes" maxlength="500" placeholder="Mulligans, key turns, sideboard notes…"></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-gold" id="btn-save">Save match</button>
+          </div>
+        </form>
+      </section>
+      </div>
+
+      <div class="stats-col">
+        <section class="card" id="stats-card">
+          <div class="card-h">
+            <h2 id="stats-title">Climb stats</h2>
+            <p id="stats-count">No matches yet</p>
+          </div>
+          <div class="filters" id="filters">
+            <div class="field">
+              <label for="flt-from">From</label>
+              <input type="date" id="flt-from" />
+            </div>
+            <div class="field">
+              <label for="flt-to">To</label>
+              <input type="date" id="flt-to" />
+            </div>
+            <div class="field" id="filter-constructed">
+              <label for="flt-deck">My deck</label>
+              <select id="flt-deck"><option value="">All decks</option></select>
+            </div>
+            <div class="field filter-limited hidden" id="filter-event">
+              <label for="flt-event">Event</label>
+              <select id="flt-event"><option value="">All events</option></select>
+            </div>
+            <div class="field filter-limited hidden" id="filter-set">
+              <label for="flt-set">Set</label>
+              <select id="flt-set"><option value="">All sets</option></select>
+            </div>
+            <div class="field filter-limited hidden" id="filter-colors">
+              <label for="flt-colors">My colors</label>
+              <select id="flt-colors"><option value="">All colors</option></select>
+            </div>
+            <div class="field">
+              <label for="flt-rank">Rank</label>
+              <select id="flt-rank"><option value="">All ranks</option></select>
+            </div>
+            <div class="field">
+              <label for="flt-type">Type</label>
+              <select id="flt-type">
+                <option value="">Bo1 + Bo3</option>
+                <option value="Bo1">Bo1</option>
+                <option value="Bo3">Bo3</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn-ghost" id="btn-clear-filters">Clear</button>
+          </div>
+          <div class="kpis" id="kpis"></div>
+          <div class="chart-wrap">
+            <div class="legend" id="chart-legend" hidden>
+              <span><i class="cum"></i>Cumulative win rate</span>
+              <span><i class="roll"></i>Last 10 matches</span>
+            </div>
+            <div id="chart"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div class="breakdowns" id="breakdowns" style="margin-top:20px"></div>
+    <div id="runs-panel" class="hidden"></div>
+
+    <section class="card history" id="history-card">
+      <div class="card-h">
+        <h2>Match history</h2>
+        <p id="hist-count"></p>
+      </div>
+      <div class="hist-tools">
+        <input type="search" id="hist-search" placeholder="Search opponent username or deck…" />
+      </div>
+      <div class="hist-table-wrap">
+        <table class="data history-table" id="hist-table">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="app-foot">
+      Data stays on this device in your browser. Export a JSON backup if you switch phones or browsers.
+    </footer>
+  </div>
+
+  <div class="overlay" id="confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal">
+      <h3 id="confirm-title">Delete this match?</h3>
+      <p id="confirm-body"></p>
+      <div class="form-actions">
+        <button type="button" class="btn btn-ghost" id="confirm-cancel">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirm-ok">Delete</button>
+      </div>
+    </div>
+  </div>
+  <div id="toasts" aria-live="polite"></div>
+
+  <script>
+(function () {
+  "use strict";
+
+  var STORAGE_KEY = "mtg-arena-tracker-v1";
+  var PREFS_KEY = "mtg-arena-tracker-prefs-v1";
+  var RANKS = ["Bronze", "Silver", "Gold", "Platinum", "Diamond", "Mythic"];
+  var TIERS = [4, 3, 2, 1];
+  var RANK_COLORS = {
+    Bronze: "#cd8a4a",
+    Silver: "#c5ccd6",
+    Gold: "#e2b84a",
+    Platinum: "#7ec8e3",
+    Diamond: "#5eead4",
+    Mythic: "#d4a0ff"
+  };
+  var BO1_SCORES = [
+    { won: 1, lost: 0, label: "1–0", kind: "good", sub: "Win" },
+    { won: 0, lost: 1, label: "0–1", kind: "bad", sub: "Loss" }
+  ];
+  var BO3_SCORES = [
+    { won: 2, lost: 0, label: "2–0", kind: "good", sub: "Win" },
+    { won: 2, lost: 1, label: "2–1", kind: "good", sub: "Win" },
+    { won: 1, lost: 2, label: "1–2", kind: "bad", sub: "Loss" },
+    { won: 0, lost: 2, label: "0–2", kind: "bad", sub: "Loss" }
+  ];
+
+  var EVENT_TYPES = ["Premier Draft", "Quick Draft", "Traditional Draft", "Sealed", "Traditional Sealed", "Arena Direct/Other"];
+  var WUBRG = ["W", "U", "B", "R", "G"];
+  var TRADITIONAL_EVENTS = { "Traditional Draft": true, "Traditional Sealed": true };
+
+  var matches = [];
+  var runs = [];
+  var prefs = {
+    myDeck: "",
+    rankColor: "Gold",
+    rankTier: 4,
+    matchType: "Bo1",
+    category: "Constructed",
+    limitedRankColor: "Gold",
+    limitedRankTier: 4,
+    limitedMatchType: "Bo1",
+    lastEventType: "Premier Draft",
+    lastSet: "",
+    lastMyColors: "",
+    lastArchetype: ""
+  };
+  var activeCategory = "Constructed";
+  var form = {
+    matchType: "Bo1",
+    rankColor: "Gold",
+    rankTier: 4,
+    gamesWon: null,
+    gamesLost: null,
+    result: "",
+    resultManual: false,
+    playDraw: ""
+  };
+  var editingId = null;
+  var sortState = { key: "date", dir: "desc" };
+  var pendingDeleteId = null;
+  var confirmResolver = null;
+
+  function $(id) { return document.getElementById(id); }
+
+  function todayISO() {
+    var d = new Date();
+    var m = String(d.getMonth() + 1).padStart(2, "0");
+    var day = String(d.getDate()).padStart(2, "0");
+    return d.getFullYear() + "-" + m + "-" + day;
+  }
+
+  function uid() {
+    return "m_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+  }
+
+  function runUid() {
+    return "r_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+  }
+
+  function matchCategory(m) {
+    return m && m.category === "Limited" ? "Limited" : "Constructed";
+  }
+
+  function normalizeColors(s) {
+    var u = String(s == null ? "" : s).toUpperCase();
+    return WUBRG.filter(function (c) { return u.indexOf(c) !== -1; }).join("");
+  }
+
+  function formatColors(code) {
+    return code ? String(code) : "Colorless";
+  }
+
+  function limitedDeckLabel(colors, archetype) {
+    var base = formatColors(colors);
+    var a = String(archetype || "").trim();
+    return a ? base + " " + a : base;
+  }
+
+  function numOrEmpty(v) {
+    if (v === "" || v == null || v === false) return "";
+    var n = Number(v);
+    return Number.isFinite(n) && n >= 0 ? n : "";
+  }
+
+  function escapeHtml(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function clampStr(s, n) {
+    s = String(s == null ? "" : s).trim();
+    return s.length > n ? s.slice(0, n) : s;
+  }
+
+  function loadJSON(key, fallback) {
+    try {
+      var raw = localStorage.getItem(key);
+      if (!raw) return fallback;
+      var parsed = JSON.parse(raw);
+      return parsed == null ? fallback : parsed;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function saveJSON(key, value) {
+    localStorage.setItem(key, JSON.stringify(value));
+  }
+
+  function loadState() {
+    var data = loadJSON(STORAGE_KEY, null);
+    if (Array.isArray(data)) matches = data;
+    else if (data && Array.isArray(data.matches)) matches = data.matches;
+    else matches = [];
+    matches = matches.map(normalizeMatch).filter(Boolean);
+    if (data && Array.isArray(data.runs)) runs = data.runs.map(normalizeRun).filter(Boolean);
+    else runs = [];
+    var p = loadJSON(PREFS_KEY, null);
+    if (p && typeof p === "object") {
+      prefs.myDeck = typeof p.myDeck === "string" ? p.myDeck : "";
+      if (RANKS.indexOf(p.rankColor) !== -1) prefs.rankColor = p.rankColor;
+      if (TIERS.indexOf(p.rankTier) !== -1) prefs.rankTier = p.rankTier;
+      if (p.matchType === "Bo1" || p.matchType === "Bo3") prefs.matchType = p.matchType;
+      if (p.category === "Limited" || p.category === "All" || p.category === "Constructed") prefs.category = p.category;
+      if (RANKS.indexOf(p.limitedRankColor) !== -1) prefs.limitedRankColor = p.limitedRankColor;
+      if (TIERS.indexOf(p.limitedRankTier) !== -1) prefs.limitedRankTier = p.limitedRankTier;
+      if (p.limitedMatchType === "Bo1" || p.limitedMatchType === "Bo3") prefs.limitedMatchType = p.limitedMatchType;
+      if (EVENT_TYPES.indexOf(p.lastEventType) !== -1) prefs.lastEventType = p.lastEventType;
+      if (typeof p.lastSet === "string") prefs.lastSet = p.lastSet;
+      if (typeof p.lastMyColors === "string") prefs.lastMyColors = normalizeColors(p.lastMyColors);
+      if (typeof p.lastArchetype === "string") prefs.lastArchetype = p.lastArchetype;
+    }
+    activeCategory = prefs.category || "Constructed";
+  }
+
+  function persist() {
+    saveJSON(STORAGE_KEY, { version: 1, matches: matches, runs: runs });
+    saveJSON(PREFS_KEY, prefs);
+  }
+
+  function derivedResult(won, lost) {
+    if (won == null || lost == null) return "";
+    if (won > lost) return "Win";
+    if (lost > won) return "Loss";
+    return "";
+  }
+
+  function isValidScore(type, won, lost) {
+    var list = type === "Bo3" ? BO3_SCORES : BO1_SCORES;
+    return list.some(function (s) { return s.won === won && s.lost === lost; });
+  }
+
+  function normalizeMatch(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    var date = String(raw.date || "").trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+    var type = raw.matchType === "Bo3" ? "Bo3" : "Bo1";
+    var won = Number(raw.gamesWon);
+    var lost = Number(raw.gamesLost);
+    if (!Number.isInteger(won) || !Number.isInteger(lost)) return null;
+    if (!isValidScore(type, won, lost)) return null;
+    var result = raw.result === "Win" || raw.result === "Loss" ? raw.result : derivedResult(won, lost);
+    if (result !== "Win" && result !== "Loss") return null;
+    var rankColor = RANKS.indexOf(raw.rankColor) !== -1 ? raw.rankColor : "Gold";
+    var rankTier = TIERS.indexOf(raw.rankTier) !== -1 ? raw.rankTier : 4;
+    if (rankColor === "Mythic") rankTier = null;
+    var playDraw = raw.playDraw === "Play" || raw.playDraw === "Draw" ? raw.playDraw : "";
+    var category = raw.category === "Limited" ? "Limited" : "Constructed";
+    var eventType = EVENT_TYPES.indexOf(raw.eventType) !== -1 ? raw.eventType : (category === "Limited" ? "Premier Draft" : "");
+    var myColors = normalizeColors(raw.myColors);
+    var oppColors = normalizeColors(raw.oppColors);
+    var limitedArchetype = category === "Limited" ? clampStr(raw.limitedArchetype, 80) : "";
+    var setCode = category === "Limited" ? clampStr(raw.setCode, 40) : "";
+    var myDeck = clampStr(raw.myDeck, 80);
+    var oppDeck = clampStr(raw.oppDeck, 80);
+    if (category === "Limited") {
+      if (!myDeck) myDeck = clampStr(limitedDeckLabel(myColors, limitedArchetype), 80);
+      if (!oppDeck) oppDeck = clampStr(formatColors(oppColors), 80);
+    }
+    return {
+      id: typeof raw.id === "string" && raw.id ? raw.id : uid(),
+      date: date,
+      category: category,
+      rankColor: rankColor,
+      rankTier: rankTier,
+      mythicMark: rankColor === "Mythic" ? clampStr(raw.mythicMark, 24) : "",
+      myDeck: myDeck,
+      oppDeck: oppDeck,
+      oppUser: clampStr(raw.oppUser, 40),
+      matchType: type,
+      gamesWon: won,
+      gamesLost: lost,
+      result: result,
+      playDraw: playDraw,
+      notes: clampStr(raw.notes, 500),
+      eventType: eventType,
+      setCode: setCode,
+      myColors: myColors,
+      oppColors: oppColors,
+      limitedArchetype: limitedArchetype,
+      runId: category === "Limited" && typeof raw.runId === "string" ? raw.runId : "",
+      createdAt: typeof raw.createdAt === "string" && raw.createdAt ? raw.createdAt : new Date().toISOString(),
+      updatedAt: typeof raw.updatedAt === "string" && raw.updatedAt ? raw.updatedAt : (raw.createdAt || new Date().toISOString())
+    };
+  }
+
+  function normalizeRun(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    var eventType = EVENT_TYPES.indexOf(raw.eventType) !== -1 ? raw.eventType : "Premier Draft";
+    var status = raw.status === "finished" ? "finished" : "open";
+    return {
+      id: typeof raw.id === "string" && raw.id ? raw.id : runUid(),
+      eventType: eventType,
+      setCode: clampStr(raw.setCode, 40),
+      myColors: normalizeColors(raw.myColors),
+      status: status,
+      entryGems: numOrEmpty(raw.entryGems),
+      entryPacks: numOrEmpty(raw.entryPacks),
+      rewardGems: numOrEmpty(raw.rewardGems),
+      rewardPacks: numOrEmpty(raw.rewardPacks),
+      notes: clampStr(raw.notes, 500),
+      createdAt: typeof raw.createdAt === "string" && raw.createdAt ? raw.createdAt : new Date().toISOString(),
+      updatedAt: typeof raw.updatedAt === "string" && raw.updatedAt ? raw.updatedAt : (raw.createdAt || new Date().toISOString()),
+      finishedAt: status === "finished" ? (typeof raw.finishedAt === "string" && raw.finishedAt ? raw.finishedAt : new Date().toISOString()) : ""
+    };
+  }
+
+  function formatRank(m) {
+    if (m.rankColor === "Mythic") {
+      return m.mythicMark ? "Mythic " + m.mythicMark : "Mythic";
+    }
+    return m.rankColor + " " + (m.rankTier || "");
+  }
+
+  function formatDate(iso) {
+    var p = iso.split("-");
+    if (p.length !== 3) return iso;
+    var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+  }
+
+  function scoreLabel(m) {
+    return m.gamesWon + "–" + m.gamesLost;
+  }
+
+  function uniqueSorted(arr) {
+    var seen = Object.create(null);
+    var out = [];
+    arr.forEach(function (v) {
+      var s = String(v || "").trim();
+      if (!s) return;
+      var key = s.toLowerCase();
+      if (seen[key]) return;
+      seen[key] = true;
+      out.push(s);
+    });
+    out.sort(function (a, b) { return a.localeCompare(b, undefined, { sensitivity: "base" }); });
+    return out;
+  }
+
+  function recentUnique(key, limit) {
+    var seen = Object.create(null);
+    var out = [];
+    var sorted = matches.slice().sort(function (a, b) {
+      return (b.createdAt || "").localeCompare(a.createdAt || "");
+    });
+    for (var i = 0; i < sorted.length && out.length < limit; i++) {
+      var s = String(sorted[i][key] || "").trim();
+      if (!s) continue;
+      var k = s.toLowerCase();
+      if (seen[k]) continue;
+      seen[k] = true;
+      out.push(s);
+    }
+    return out;
+  }
+
+  function recentUniqueFrom(list, key, limit) {
+    var seen = Object.create(null);
+    var out = [];
+    var sorted = list.slice().sort(function (a, b) {
+      return (b.createdAt || "").localeCompare(a.createdAt || "");
+    });
+    for (var i = 0; i < sorted.length && out.length < limit; i++) {
+      var s = String(sorted[i][key] || "").trim();
+      if (!s) continue;
+      var k = s.toLowerCase();
+      if (seen[k]) continue;
+      seen[k] = true;
+      out.push(s);
+    }
+    return out;
+  }
+
+  function renderColorPips(el, selected) {
+    selected = normalizeColors(selected);
+    el.innerHTML = WUBRG.map(function (c) {
+      var on = selected.indexOf(c) !== -1;
+      return '<button type="button" data-color="' + c + '" aria-pressed="' + (on ? "true" : "false") + '" title="' + c + '">' + c + "</button>";
+    }).join("") + '<span class="color-code">' + escapeHtml(formatColors(selected)) + "</span>";
+  }
+
+  function colorsFromPips(el) {
+    return WUBRG.filter(function (c) {
+      var btn = el.querySelector('button[data-color="' + c + '"]');
+      return btn && btn.getAttribute("aria-pressed") === "true";
+    }).join("");
+  }
+
+  function syncPipCode(el) {
+    var code = colorsFromPips(el);
+    var tag = el.querySelector(".color-code");
+    if (tag) tag.textContent = formatColors(code);
+    return code;
+  }
+
+
+  function setSeg(el, value) {
+    Array.prototype.forEach.call(el.querySelectorAll("button"), function (btn) {
+      btn.setAttribute("aria-pressed", btn.getAttribute("data-val") === String(value) ? "true" : "false");
+    });
+  }
+
+  function getSeg(el) {
+    var pressed = el.querySelector('button[aria-pressed="true"]');
+    return pressed ? pressed.getAttribute("data-val") : "";
+  }
+
+  function bindSeg(el, onChange) {
+    el.addEventListener("click", function (e) {
+      var btn = e.target.closest("button");
+      if (!btn || !el.contains(btn)) return;
+      var val = btn.getAttribute("data-val");
+      setSeg(el, val);
+      if (onChange) onChange(val);
+    });
+  }
+
+  function renderRankPills() {
+    var wrap = $("f-rank");
+    wrap.innerHTML = RANKS.map(function (r) {
+      return '<button type="button" class="pill" data-rank="' + r + '" data-val="' + r + '" aria-pressed="' + (form.rankColor === r ? "true" : "false") + '">' + r + "</button>";
+    }).join("");
+    wrap.onclick = function (e) {
+      var btn = e.target.closest("button");
+      if (!btn) return;
+      form.rankColor = btn.getAttribute("data-val");
+      renderRankPills();
+      syncRankExtra();
+    };
+    var tw = $("f-tier");
+    tw.innerHTML = TIERS.map(function (t) {
+      return '<button type="button" class="pill tier" data-val="' + t + '" aria-pressed="' + (form.rankTier === t ? "true" : "false") + '">' + t + "</button>";
+    }).join("");
+    tw.onclick = function (e) {
+      var btn = e.target.closest("button");
+      if (!btn) return;
+      form.rankTier = Number(btn.getAttribute("data-val"));
+      renderRankPills();
+    };
+    syncRankExtra();
+  }
+
+  function syncRankExtra() {
+    var isMythic = form.rankColor === "Mythic";
+    $("tier-wrap").classList.toggle("hidden", isMythic);
+    $("mythic-wrap").classList.toggle("hidden", !isMythic);
+  }
+
+  function renderScoreButtons() {
+    var wrap = $("f-score");
+    var list = form.matchType === "Bo3" ? BO3_SCORES : BO1_SCORES;
+    wrap.className = "score-grid " + (form.matchType === "Bo3" ? "bo3" : "bo1");
+    wrap.innerHTML = list.map(function (s) {
+      var selected = form.gamesWon === s.won && form.gamesLost === s.lost;
+      return '<button type="button" class="score-btn ' + s.kind + '" data-won="' + s.won + '" data-lost="' + s.lost + '" aria-pressed="' + (selected ? "true" : "false") + '">' +
+        s.label + "<small>" + s.sub + "</small></button>";
+    }).join("");
+  }
+
+  function applyScore(won, lost) {
+    form.gamesWon = won;
+    form.gamesLost = lost;
+    form.resultManual = false;
+    form.result = derivedResult(won, lost);
+    setSeg($("f-result"), form.result);
+    renderScoreButtons();
+  }
+
+  function categoryPool() {
+    if (activeCategory === "All") return matches.slice();
+    return matches.filter(function (m) { return matchCategory(m) === activeCategory; });
+  }
+
+  function fillDatalists() {
+    function fill(id, values) {
+      $(id).innerHTML = values.map(function (v) {
+        return "<option value=\"" + escapeHtml(v) + "\"></option>";
+      }).join("");
+    }
+    var constructed = matches.filter(function (m) { return matchCategory(m) === "Constructed"; });
+    var limited = matches.filter(function (m) { return matchCategory(m) === "Limited"; });
+    fill("list-mydecks", uniqueSorted(constructed.map(function (m) { return m.myDeck; })));
+    fill("list-oppdecks", uniqueSorted(constructed.map(function (m) { return m.oppDeck; })));
+    fill("list-sets", uniqueSorted(limited.map(function (m) { return m.setCode; }).concat(runs.map(function (r) { return r.setCode; }))));
+    fill("list-archetypes", uniqueSorted(limited.map(function (m) { return m.limitedArchetype; })));
+    if ($("f-event") && !$("f-event").options.length) {
+      $("f-event").innerHTML = EVENT_TYPES.map(function (ev) {
+        return "<option value=\"" + escapeHtml(ev) + "\">" + escapeHtml(ev) + "</option>";
+      }).join("");
+    }
+
+    function chips(id, values, inputId) {
+      var el = $(id);
+      if (!values.length) { el.innerHTML = ""; return; }
+      el.innerHTML = values.map(function (v) {
+        return '<button type="button" class="chip" data-val="' + escapeHtml(v) + '">' + escapeHtml(v) + "</button>";
+      }).join("");
+      el.onclick = function (e) {
+        var btn = e.target.closest("button");
+        if (!btn) return;
+        $(inputId).value = btn.getAttribute("data-val");
+        $(inputId).focus();
+      };
+    }
+    chips("mydeck-chips", recentUniqueFrom(constructed, "myDeck", 6), "f-mydeck");
+    chips("oppdeck-chips", recentUniqueFrom(constructed, "oppDeck", 6), "f-oppdeck");
+  }
+
+  function categoryRankPrefs() {
+    if (activeCategory === "Limited") {
+      return { rankColor: prefs.limitedRankColor || "Gold", rankTier: prefs.limitedRankTier || 4, matchType: prefs.limitedMatchType || "Bo1" };
+    }
+    return { rankColor: prefs.rankColor || "Gold", rankTier: prefs.rankTier || 4, matchType: prefs.matchType || "Bo1" };
+  }
+
+  function resetForm(keepSession) {
+    editingId = null;
+    $("edit-banner").classList.remove("on");
+    $("form-title").textContent = "Log a match";
+    $("btn-save").textContent = "Save match";
+    if (!keepSession) {
+      $("f-date").value = todayISO();
+    }
+    var rp = categoryRankPrefs();
+    form.matchType = keepSession ? (form.matchType || rp.matchType) : rp.matchType;
+    form.rankColor = keepSession ? form.rankColor : rp.rankColor;
+    form.rankTier = keepSession ? form.rankTier : rp.rankTier;
+    form.gamesWon = null;
+    form.gamesLost = null;
+    form.result = "";
+    form.resultManual = false;
+    form.playDraw = "";
+    $("f-mythic").value = "";
+    $("f-mydeck").value = prefs.myDeck || "";
+    $("f-oppuser").value = "";
+    $("f-oppdeck").value = "";
+    $("f-notes").value = "";
+    $("f-event").value = prefs.lastEventType || "Premier Draft";
+    $("f-set").value = keepSession ? ($("f-set").value || prefs.lastSet || "") : (prefs.lastSet || "");
+    $("f-archetype").value = keepSession ? ($("f-archetype").value || prefs.lastArchetype || "") : (prefs.lastArchetype || "");
+    renderColorPips($("f-mycolors"), keepSession ? colorsFromPips($("f-mycolors")) : prefs.lastMyColors);
+    renderColorPips($("f-oppcolors"), "");
+    setSeg($("f-type"), form.matchType);
+    setSeg($("f-result"), "");
+    setSeg($("f-playdraw"), "");
+    renderRankPills();
+    renderScoreButtons();
+  }
+
+  function startEdit(id) {
+    var m = matches.find(function (x) { return x.id === id; });
+    if (!m) return;
+    var cat = matchCategory(m);
+    if (activeCategory !== cat) setCategory(cat, { fromEdit: true });
+    editingId = id;
+    $("edit-banner").classList.add("on");
+    $("edit-banner-text").textContent = "Editing match vs " + (m.oppUser || m.oppDeck || "unknown") + " on " + formatDate(m.date);
+    $("form-title").textContent = "Edit match";
+    $("btn-save").textContent = "Update match";
+    $("f-date").value = m.date;
+    form.matchType = m.matchType;
+    form.rankColor = m.rankColor;
+    form.rankTier = m.rankTier || 4;
+    form.gamesWon = m.gamesWon;
+    form.gamesLost = m.gamesLost;
+    form.result = m.result;
+    form.resultManual = derivedResult(m.gamesWon, m.gamesLost) !== m.result;
+    form.playDraw = m.playDraw || "";
+    $("f-mythic").value = m.mythicMark || "";
+    $("f-mydeck").value = m.myDeck;
+    $("f-oppuser").value = m.oppUser;
+    $("f-oppdeck").value = m.oppDeck;
+    $("f-notes").value = m.notes;
+    $("f-event").value = m.eventType || prefs.lastEventType || "Premier Draft";
+    $("f-set").value = m.setCode || "";
+    $("f-archetype").value = m.limitedArchetype || "";
+    renderColorPips($("f-mycolors"), m.myColors || "");
+    renderColorPips($("f-oppcolors"), m.oppColors || "");
+    setSeg($("f-type"), form.matchType);
+    setSeg($("f-result"), form.result);
+    setSeg($("f-playdraw"), form.playDraw);
+    renderRankPills();
+    renderScoreButtons();
+    applyCategoryView();
+    $("log-card").scrollIntoView({ behavior: "smooth", block: "start" });
+    if (cat === "Limited") $("f-set").focus();
+    else $("f-mydeck").focus();
+  }
+
+  function toast(msg) {
+    var box = document.createElement("div");
+    box.className = "toast";
+    box.textContent = msg;
+    $("toasts").appendChild(box);
+    setTimeout(function () {
+      box.remove();
+    }, 2800);
+  }
+
+  function confirmAction(title, message, okLabel, danger) {
+    if (confirmResolver) return Promise.resolve(false);
+    $("confirm-title").textContent = title || "Are you sure?";
+    $("confirm-body").textContent = message;
+    $("confirm-ok").textContent = okLabel || "OK";
+    $("confirm-ok").className = danger === false ? "btn btn-gold" : "btn btn-danger";
+    $("confirm-overlay").classList.add("on");
+    $("confirm-ok").focus();
+    return new Promise(function (resolve) {
+      confirmResolver = resolve;
+    });
+  }
+
+  function confirmDelete(message) {
+    return confirmAction("Delete this match?", message, "Delete", true);
+  }
+
+  function closeConfirm(result) {
+    $("confirm-overlay").classList.remove("on");
+    $("confirm-title").textContent = "Delete this match?";
+    $("confirm-ok").textContent = "Delete";
+    $("confirm-ok").className = "btn btn-danger";
+    var r = confirmResolver;
+    confirmResolver = null;
+    if (r) r(result);
+  }
+
+  function collectForm() {
+    if (activeCategory === "All") return { error: "Switch to Constructed or Limited to log a match." };
+    var date = $("f-date").value;
+    if (!date) return { error: "Pick a date." };
+    if (form.gamesWon == null || form.gamesLost == null) return { error: "Choose a game tally." };
+    if (!isValidScore(form.matchType, form.gamesWon, form.gamesLost)) {
+      return { error: form.matchType === "Bo3" ? "Bo3 matches should be 2–0, 2–1, 1–2, or 0–2." : "Bo1 matches should be 1–0 or 0–1." };
+    }
+    var result = form.result || derivedResult(form.gamesWon, form.gamesLost);
+    if (result !== "Win" && result !== "Loss") return { error: "Set the match result." };
+    var data = {
+      date: date,
+      category: activeCategory === "Limited" ? "Limited" : "Constructed",
+      rankColor: form.rankColor,
+      rankTier: form.rankColor === "Mythic" ? null : form.rankTier,
+      mythicMark: form.rankColor === "Mythic" ? $("f-mythic").value.trim() : "",
+      myDeck: $("f-mydeck").value.trim(),
+      oppDeck: $("f-oppdeck").value.trim(),
+      oppUser: $("f-oppuser").value.trim(),
+      matchType: form.matchType,
+      gamesWon: form.gamesWon,
+      gamesLost: form.gamesLost,
+      result: result,
+      playDraw: form.playDraw || "",
+      notes: $("f-notes").value.trim(),
+      eventType: "",
+      setCode: "",
+      myColors: "",
+      oppColors: "",
+      limitedArchetype: "",
+      runId: ""
+    };
+    if (data.category === "Constructed") {
+      if (!data.myDeck) return { error: "Enter the deck you played." };
+    } else {
+      data.eventType = $("f-event").value || "Premier Draft";
+      data.setCode = $("f-set").value.trim();
+      data.myColors = colorsFromPips($("f-mycolors"));
+      data.oppColors = colorsFromPips($("f-oppcolors"));
+      data.limitedArchetype = $("f-archetype").value.trim();
+      data.myDeck = limitedDeckLabel(data.myColors, data.limitedArchetype);
+      data.oppDeck = formatColors(data.oppColors);
+      if (editingId) {
+        var prev = matches.find(function (m) { return m.id === editingId; });
+        data.runId = prev && prev.runId ? prev.runId : "";
+      } else {
+        var open = currentOpenRun();
+        data.runId = open ? open.id : "";
+      }
+    }
+    return data;
+  }
+
+  function saveMatch(e) {
+    if (e) e.preventDefault();
+    var data = collectForm();
+    if (data.error) {
+      toast(data.error);
+      return false;
+    }
+    var now = new Date().toISOString();
+    if (editingId) {
+      var idx = matches.findIndex(function (m) { return m.id === editingId; });
+      if (idx === -1) {
+        toast("Could not find that match.");
+        return false;
+      }
+      var prev = matches[idx];
+      matches[idx] = normalizeMatch(Object.assign({}, prev, data, { id: prev.id, createdAt: prev.createdAt, updatedAt: now }));
+      toast("Match updated.");
+    } else {
+      matches.push(normalizeMatch(Object.assign({}, data, { id: uid(), createdAt: now, updatedAt: now })));
+      toast("Match saved.");
+    }
+    if (data.category === "Limited") {
+      prefs.limitedRankColor = data.rankColor;
+      if (data.rankColor !== "Mythic") prefs.limitedRankTier = data.rankTier;
+      prefs.limitedMatchType = data.matchType;
+      prefs.lastEventType = data.eventType;
+      prefs.lastSet = data.setCode;
+      prefs.lastMyColors = data.myColors;
+      prefs.lastArchetype = data.limitedArchetype;
+    } else {
+      prefs.myDeck = data.myDeck;
+      prefs.rankColor = data.rankColor;
+      if (data.rankColor !== "Mythic") prefs.rankTier = data.rankTier;
+      prefs.matchType = data.matchType;
+    }
+    persist();
+    var keepDate = $("f-date").value;
+    resetForm(true);
+    $("f-date").value = keepDate;
+    if (data.category !== "Limited") $("f-mydeck").value = prefs.myDeck;
+    renderAll();
+    $("f-oppuser").focus();
+    return false;
+  }
+
+  async function deleteMatch(id) {
+    var m = matches.find(function (x) { return x.id === id; });
+    if (!m) return;
+    var who = m.oppUser ? "@" + m.oppUser : (m.oppDeck || "this opponent");
+    var ok = await confirmDelete("Delete the " + formatDate(m.date) + " " + scoreLabel(m) + " vs " + who + "? This can’t be undone.");
+    if (!ok) return;
+    matches = matches.filter(function (x) { return x.id !== id; });
+    if (editingId === id) resetForm(true);
+    persist();
+    renderAll();
+    toast("Match deleted.");
+  }
+
+  function getFilters() {
+    return {
+      from: $("flt-from").value,
+      to: $("flt-to").value,
+      deck: $("flt-deck").value,
+      rank: $("flt-rank").value,
+      type: $("flt-type").value,
+      event: $("flt-event").value,
+      set: $("flt-set").value,
+      colors: $("flt-colors").value
+    };
+  }
+
+  function filteredMatches(pool) {
+    var f = getFilters();
+    var list = pool || categoryPool();
+    return list.filter(function (m) {
+      if (f.from && m.date < f.from) return false;
+      if (f.to && m.date > f.to) return false;
+      if (f.rank && m.rankColor !== f.rank) return false;
+      if (f.type && m.matchType !== f.type) return false;
+      if (matchCategory(m) === "Constructed") {
+        if (f.deck && m.myDeck !== f.deck) return false;
+      } else {
+        if (f.event && m.eventType !== f.event) return false;
+        if (f.set && m.setCode !== f.set) return false;
+        if (f.colors === "__C__") { if (m.myColors) return false; }
+        else if (f.colors && (m.myColors || "") !== f.colors) return false;
+      }
+      return true;
+    });
+  }
+
+  function chrono(list) {
+    return list.slice().sort(function (a, b) {
+      if (a.date !== b.date) return a.date.localeCompare(b.date);
+      return (a.createdAt || "").localeCompare(b.createdAt || "");
+    });
+  }
+
+  function pct(n, d) {
+    if (!d) return "—";
+    return (Math.round((n / d) * 1000) / 10).toFixed(1) + "%";
+  }
+
+  function computeStreaks(list) {
+    var ordered = chrono(list);
+    var bestWin = 0, bestLoss = 0, run = 0, runType = null;
+    ordered.forEach(function (m) {
+      if (m.result === runType) {
+        run += 1;
+      } else {
+        runType = m.result;
+        run = 1;
+      }
+      if (runType === "Win") bestWin = Math.max(bestWin, run);
+      if (runType === "Loss") bestLoss = Math.max(bestLoss, run);
+    });
+    var current = { type: null, count: 0 };
+    for (var i = ordered.length - 1; i >= 0; i--) {
+      if (!current.type) {
+        current.type = ordered[i].result;
+        current.count = 1;
+      } else if (ordered[i].result === current.type) {
+        current.count += 1;
+      } else break;
+    }
+    return { bestWin: bestWin, bestLoss: bestLoss, current: current };
+  }
+
+  function groupStats(list, keyFn) {
+    var map = Object.create(null);
+    list.forEach(function (m) {
+      var key = keyFn(m) || "(none)";
+      if (!map[key]) map[key] = { name: key, wins: 0, losses: 0, gw: 0, gl: 0 };
+      if (m.result === "Win") map[key].wins += 1;
+      else map[key].losses += 1;
+      map[key].gw += m.gamesWon;
+      map[key].gl += m.gamesLost;
+    });
+    var rows = Object.keys(map).map(function (k) { return map[k]; });
+    rows.forEach(function (r) {
+      r.played = r.wins + r.losses;
+      r.wr = r.played ? r.wins / r.played : 0;
+    });
+    rows.sort(function (a, b) {
+      if (b.played !== a.played) return b.played - a.played;
+      return b.wr - a.wr;
+    });
+    return rows;
+  }
+
+  function renderTableRows(rows) {
+    if (!rows.length) return '<p class="empty-hint">Nothing to break down yet.</p>';
+    return '<table class="data"><thead><tr><th>Name</th><th class="num">Record</th><th class="num">Match WR</th><th class="num">Games</th></tr></thead><tbody>' +
+      rows.map(function (r) {
+        var wr = pct(r.wins, r.played);
+        var bar = r.played ? Math.round(r.wr * 100) : 0;
+        return "<tr><td>" + escapeHtml(r.name) + '</td><td class="num">' + r.wins + "–" + r.losses + '</td><td class="num"><span class="wr-bar"><span style="width:' + bar + '%"></span></span>' + wr + '</td><td class="num">' + pct(r.gw, r.gw + r.gl) + " (" + r.gw + "–" + r.gl + ")</td></tr>";
+      }).join("") + "</tbody></table>";
+  }
+
+  function renderKpis(list) {
+    var wins = list.filter(function (m) { return m.result === "Win"; }).length;
+    var losses = list.length - wins;
+    var gw = list.reduce(function (s, m) { return s + m.gamesWon; }, 0);
+    var gl = list.reduce(function (s, m) { return s + m.gamesLost; }, 0);
+    var streaks = computeStreaks(list);
+    var cur = streaks.current;
+    var curLabel = cur.count ? (cur.type === "Win" ? "W" : "L") + cur.count : "—";
+    var curClass = cur.type === "Win" ? "win" : (cur.type === "Loss" ? "loss" : "");
+    $("kpis").innerHTML =
+      '<div class="kpi"><div class="k">Match win rate</div><div class="v">' + (list.length ? pct(wins, list.length) : "—") + '</div><div class="s">' + (list.length ? list.length + " match" + (list.length === 1 ? "" : "es") : "No matches in view") + "</div></div>" +
+      '<div class="kpi"><div class="k">Game win rate</div><div class="v">' + (gw + gl ? pct(gw, gw + gl) : "—") + '</div><div class="s">' + (gw + gl ? (gw + gl) + " games" : "No games yet") + "</div></div>" +
+      '<div class="kpi"><div class="k">Record</div><div class="v">' + (list.length ? (wins + "–" + losses) : "0–0") + '</div><div class="s">Wins–losses</div></div>' +
+      '<div class="kpi"><div class="k">Streak</div><div class="v ' + curClass + '">' + curLabel + '</div><div class="s">' + (list.length ? ("Best W" + streaks.bestWin + " · Best L" + streaks.bestLoss) : "Win and loss streaks") + "</div></div>";
+    var pool = categoryPool().length;
+    var label = activeCategory === "All" ? "across formats" : (activeCategory === "Limited" ? "Limited" : "Constructed");
+    $("stats-count").textContent = list.length === pool
+      ? (pool ? pool + " total · " + label : "No " + (activeCategory === "All" ? "matches" : activeCategory) + " matches yet")
+      : list.length + " of " + pool + " shown · " + label;
+  }
+
+  function renderChart(list) {
+    var el = $("chart");
+    var legend = $("chart-legend");
+    var ordered = chrono(list);
+    if (ordered.length < 2) {
+      legend.hidden = true;
+      el.innerHTML = '<div class="empty-hint"><strong>' + (ordered.length === 0 ? "Your climb starts here" : "Log one more match") + "</strong>" +
+        (ordered.length === 0
+          ? "Log a result on the left and your win rates, streaks, and matchups will show up here."
+          : "The win-rate chart appears after two or more matches.") + "</div>";
+      return;
+    }
+    legend.hidden = false;
+    var W = 640, H = 200;
+    var pad = { t: 16, r: 12, b: 36, l: 40 };
+    var iw = W - pad.l - pad.r;
+    var ih = H - pad.t - pad.b;
+    var points = [];
+    var wins = 0;
+    var window = [];
+    ordered.forEach(function (m, i) {
+      wins += m.result === "Win" ? 1 : 0;
+      window.push(m.result === "Win" ? 1 : 0);
+      if (window.length > 10) window.shift();
+      var rollW = window.reduce(function (s, x) { return s + x; }, 0);
+      points.push({
+        i: i,
+        date: m.date,
+        cum: wins / (i + 1),
+        roll: rollW / window.length
+      });
+    });
+    function x(i) { return pad.l + (points.length === 1 ? iw / 2 : (i / (points.length - 1)) * iw); }
+    function y(v) { return pad.t + (1 - v) * ih; }
+    function path(key) {
+      return points.map(function (p, i) {
+        return (i === 0 ? "M" : "L") + x(p.i).toFixed(1) + " " + y(p[key]).toFixed(1);
+      }).join(" ");
+    }
+    var area = path("cum") + " L" + x(points.length - 1).toFixed(1) + " " + y(0).toFixed(1) + " L" + x(0).toFixed(1) + " " + y(0).toFixed(1) + " Z";
+    var grid = [0, 0.25, 0.5, 0.75, 1].map(function (v) {
+      var yy = y(v).toFixed(1);
+      return '<line x1="' + pad.l + '" y1="' + yy + '" x2="' + (W - pad.r) + '" y2="' + yy + '" stroke="#2e3448" stroke-width="1"/>' +
+        '<text x="' + (pad.l - 8) + '" y="' + (Number(yy) + 3) + '" text-anchor="end" fill="#8c887c" font-size="10">' + (v * 100) + "%</text>";
+    }).join("");
+    var lastI = points.length - 1;
+    var midI = Math.floor(lastI / 2);
+    var labelPts = [];
+    if (points[0].date === points[lastI].date) {
+      labelPts.push({ i: midI, text: formatDate(points[0].date) + " · " + points.length + " matches" });
+    } else {
+      labelPts.push({ i: 0, text: formatDate(points[0].date) });
+      if (points[midI].date !== points[0].date && points[midI].date !== points[lastI].date) {
+        labelPts.push({ i: midI, text: formatDate(points[midI].date) });
+      }
+      labelPts.push({ i: lastI, text: formatDate(points[lastI].date) });
+    }
+    var labels = labelPts.map(function (lp) {
+      return '<text x="' + x(lp.i).toFixed(1) + '" y="' + (H - 10) + '" text-anchor="middle" fill="#8c887c" font-size="10">' + escapeHtml(lp.text) + "</text>";
+    }).join("");
+    var last = points[points.length - 1];
+    el.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Win rate over time">' +
+      grid +
+      '<path d="' + area + '" fill="rgba(226,184,74,0.12)"/>' +
+      '<path d="' + path("cum") + '" fill="none" stroke="#e2b84a" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>' +
+      '<path d="' + path("roll") + '" fill="none" stroke="#8bb4ff" stroke-width="1.6" stroke-dasharray="4 3" stroke-linejoin="round"/>' +
+      labels +
+      '<circle cx="' + x(last.i).toFixed(1) + '" cy="' + y(last.cum).toFixed(1) + '" r="3.2" fill="#e2b84a"/>' +
+      '<text x="' + Math.min(x(last.i) + 8, W - 8).toFixed(1) + '" y="' + (y(last.cum) - 8).toFixed(1) + '" fill="#efece3" font-size="11" font-weight="700">' + (last.cum * 100).toFixed(1) + "%</text>" +
+      "</svg>";
+  }
+
+  function renderBreakdowns(list) {
+    var el = $("breakdowns");
+    if (!list.length) {
+      el.innerHTML = "";
+      return;
+    }
+    var byDeck = groupStats(list, function (m) { return m.myDeck || "(unnamed deck)"; });
+    var byOpp = groupStats(list, function (m) { return m.oppDeck || "(unknown)"; });
+    var byRank = groupStats(list, function (m) { return m.rankColor; });
+    var byPD = groupStats(list.filter(function (m) { return m.playDraw; }), function (m) { return "On the " + m.playDraw.toLowerCase(); });
+    var unknownPD = list.filter(function (m) { return !m.playDraw; }).length;
+    var byType = groupStats(list, function (m) { return m.matchType; });
+
+    var pdNote = unknownPD ? '<p style="margin:0 16px 12px;color:var(--muted);font-size:0.78rem">' + unknownPD + " match" + (unknownPD === 1 ? "" : "es") + " with play/draw unlogged.</p>" : "";
+
+    el.innerHTML =
+      '<section class="card mini"><div class="card-h"><h2>By my deck</h2></div>' + renderTableRows(byDeck) + "</section>" +
+      '<section class="card mini"><div class="card-h"><h2>By opponent archetype</h2></div>' + renderTableRows(byOpp) + "</section>" +
+      '<section class="card mini"><div class="card-h"><h2>By rank</h2></div>' + renderTableRows(byRank) + "</section>" +
+      '<section class="card mini"><div class="card-h"><h2>Bo1 vs Bo3</h2></div>' + renderTableRows(byType) + "</section>" +
+      '<section class="card mini"><div class="card-h"><h2>Play / draw (game 1)</h2></div>' + (byPD.length ? renderTableRows(byPD) : '<p class="empty-hint">Log play or draw on a match to see this split.</p>') + pdNote + "</section>" +
+      '<section class="card mini" style="grid-column:1/-1"><div class="card-h"><h2>Deck vs opponent matchup</h2></div>' + renderMatrix(list) + "</section>";
+  }
+
+  function renderMatrix(list) {
+    var decks = uniqueSorted(list.map(function (m) { return m.myDeck || "(unnamed deck)"; }));
+    var opps = uniqueSorted(list.map(function (m) { return m.oppDeck || "(unknown)"; }));
+    if (!decks.length || !opps.length) return '<p class="empty-hint">Matchup data will appear here.</p>';
+    var cells = Object.create(null);
+    list.forEach(function (m) {
+      var a = m.myDeck || "(unnamed deck)";
+      var b = m.oppDeck || "(unknown)";
+      var k = a + "\t" + b;
+      if (!cells[k]) cells[k] = { w: 0, l: 0 };
+      if (m.result === "Win") cells[k].w += 1;
+      else cells[k].l += 1;
+    });
+    var head = "<th>My deck</th>" + opps.map(function (o) { return "<th>" + escapeHtml(o) + "</th>"; }).join("");
+    var body = decks.map(function (d) {
+      var tds = opps.map(function (o) {
+        var c = cells[d + "\t" + o];
+        if (!c) return "<td>—</td>";
+        var n = c.w + c.l;
+        var rate = pct(c.w, n);
+        var color = c.w / n >= 0.5 ? "var(--win)" : "var(--loss)";
+        return '<td class="cell-wr" style="color:' + color + '">' + rate + "<small>" + c.w + "–" + c.l + "</small></td>";
+      }).join("");
+      return "<tr><td>" + escapeHtml(d) + "</td>" + tds + "</tr>";
+    }).join("");
+    return '<div class="matrix-wrap"><table class="data matrix"><thead><tr>' + head + "</tr></thead><tbody>" + body + "</tbody></table></div>";
+  }
+
+  function fillFilterOptions() {
+    var deckSel = $("flt-deck");
+    var rankSel = $("flt-rank");
+    var curDeck = deckSel.value;
+    var curRank = rankSel.value;
+    var constructed = matches.filter(function (m) { return matchCategory(m) === "Constructed"; });
+    var limited = matches.filter(function (m) { return matchCategory(m) === "Limited"; });
+    var decks = uniqueSorted(constructed.map(function (m) { return m.myDeck; }));
+    deckSel.innerHTML = '<option value="">All decks</option>' + decks.map(function (d) {
+      return '<option value="' + escapeHtml(d) + '">' + escapeHtml(d) + "</option>";
+    }).join("");
+    rankSel.innerHTML = '<option value="">All ranks</option>' + RANKS.map(function (r) {
+      return '<option value="' + r + '">' + r + "</option>";
+    }).join("");
+    if (decks.indexOf(curDeck) !== -1) deckSel.value = curDeck;
+    if (RANKS.indexOf(curRank) !== -1) rankSel.value = curRank;
+    var evSel = $("flt-event"), setSel = $("flt-set"), colSel = $("flt-colors");
+    var curEv = evSel.value, curSet = setSel.value, curCol = colSel.value;
+    evSel.innerHTML = '<option value="">All events</option>' + EVENT_TYPES.map(function (ev) {
+      return '<option value="' + escapeHtml(ev) + '">' + escapeHtml(ev) + "</option>";
+    }).join("");
+    var sets = uniqueSorted(limited.map(function (m) { return m.setCode; }));
+    setSel.innerHTML = '<option value="">All sets</option>' + sets.map(function (s) {
+      return '<option value="' + escapeHtml(s) + '">' + escapeHtml(s) + "</option>";
+    }).join("");
+    var colorOpts = uniqueSorted(limited.map(function (m) { return formatColors(m.myColors); }));
+    colSel.innerHTML = '<option value="">All colors</option>' + colorOpts.map(function (c) {
+      var val = c === "Colorless" ? "" : c;
+      // Use a sentinel for colorless? Matches with empty myColors should match a "Colorless" filter.
+      if (c === "Colorless") val = "__C__";
+      return '<option value="' + escapeHtml(val) + '">' + escapeHtml(c) + "</option>";
+    }).join("");
+    if (EVENT_TYPES.indexOf(curEv) !== -1) evSel.value = curEv;
+    if (sets.indexOf(curSet) !== -1) setSel.value = curSet;
+    if (curCol && (curCol === "__C__" || colorOpts.indexOf(curCol) !== -1 || colorOpts.indexOf(formatColors(curCol)) !== -1)) colSel.value = curCol;
+  }
+
+  function histFilter(list) {
+    var q = $("hist-search").value.trim().toLowerCase();
+    if (!q) return list;
+    return list.filter(function (m) {
+      return (m.oppUser || "").toLowerCase().indexOf(q) !== -1 ||
+        (m.oppDeck || "").toLowerCase().indexOf(q) !== -1 ||
+        (m.myDeck || "").toLowerCase().indexOf(q) !== -1 ||
+        (m.setCode || "").toLowerCase().indexOf(q) !== -1 ||
+        (m.eventType || "").toLowerCase().indexOf(q) !== -1 ||
+        (m.myColors || "").toLowerCase().indexOf(q) !== -1;
+    });
+  }
+
+  function sortMatches(list) {
+    var key = sortState.key;
+    var dir = sortState.dir === "asc" ? 1 : -1;
+    return list.slice().sort(function (a, b) {
+      var av, bv;
+      if (key === "date") {
+        av = a.date + "\t" + (a.createdAt || "");
+        bv = b.date + "\t" + (b.createdAt || "");
+      } else if (key === "score") {
+        av = a.gamesWon - a.gamesLost;
+        bv = b.gamesWon - b.gamesLost;
+        if (av === bv) return (a.date).localeCompare(b.date) * dir;
+        return av > bv ? dir : -dir;
+      } else if (key === "rank") {
+        av = formatRank(a);
+        bv = formatRank(b);
+      } else {
+        av = a[key] || "";
+        bv = b[key] || "";
+      }
+      if (av < bv) return -1 * dir;
+      if (av > bv) return 1 * dir;
+      return (a.createdAt || "").localeCompare(b.createdAt || "") * dir;
+    });
+  }
+
+  function renderHistory(list) {
+    var shown = sortMatches(histFilter(list));
+    $("hist-count").textContent = shown.length ? shown.length + " shown" : "";
+    var cols = [];
+    if (activeCategory === "All") cols.push({ key: "category", label: "Format" });
+    cols.push(
+      { key: "date", label: "Date" },
+      { key: "rank", label: "Rank" },
+      { key: "myDeck", label: "My deck" },
+      { key: "oppDeck", label: "Opponent deck" },
+      { key: "oppUser", label: "Opponent" }
+    );
+    if (activeCategory === "Limited") {
+      cols.splice(1, 0, { key: "eventType", label: "Event" }, { key: "setCode", label: "Set" });
+    }
+    cols.push(
+      { key: "matchType", label: "Type" },
+      { key: "score", label: "Tally" },
+      { key: "result", label: "Result" },
+      { key: "playDraw", label: "P/D" }
+    );
+    var thead = $("hist-table").tHead;
+    thead.innerHTML = "<tr>" + cols.map(function (c) {
+      var aria = sortState.key === c.key ? (sortState.dir === "asc" ? "ascending" : "descending") : "none";
+      return '<th aria-sort="' + aria + '"><button type="button" data-sort="' + c.key + '">' + c.label + "</button></th>";
+    }).join("") + "<th></th></tr>";
+
+    var tb = $("hist-table").tBodies[0];
+    if (!shown.length) {
+      var pool = categoryPool().length;
+      var emptyMsg = pool
+        ? "No matches match this search or filter."
+        : (activeCategory === "All"
+          ? "No matches yet. Switch to Constructed or Limited to log a result."
+          : "No " + activeCategory + " matches yet. Log your first result above — it will show up here.");
+      tb.innerHTML = '<tr><td colspan="14"><div class="empty-hint"><strong>Nothing here yet</strong>' + emptyMsg + "</div></td></tr>";
+      return;
+    }
+    tb.innerHTML = shown.map(function (m) {
+      var rc = RANK_COLORS[m.rankColor] || "#efece3";
+      var cat = matchCategory(m);
+      var cells = "<tr data-id=\"" + escapeHtml(m.id) + "\">";
+      if (activeCategory === "All") {
+        cells += '<td data-label="Format"><span class="tag ' + (cat === "Limited" ? "cat-l" : "cat-c") + '">' + cat + "</span></td>";
+      }
+      cells += '<td data-label="Date">' + escapeHtml(formatDate(m.date)) + "</td>";
+      if (activeCategory === "Limited") {
+        cells += '<td data-label="Event">' + escapeHtml(m.eventType || "—") + "</td>";
+        cells += '<td data-label="Set">' + escapeHtml(m.setCode || "—") + "</td>";
+      }
+      cells +=
+        '<td data-label="Rank"><span class="rank-dot" style="background:' + rc + '"></span>' + escapeHtml(formatRank(m)) + "</td>" +
+        '<td data-label="My deck">' + escapeHtml(m.myDeck) + "</td>" +
+        '<td data-label="Opp. deck">' + escapeHtml(m.oppDeck || "—") + "</td>" +
+        '<td data-label="Opponent">' + escapeHtml(m.oppUser ? "@" + m.oppUser : "—") + "</td>" +
+        '<td data-label="Type">' + escapeHtml(m.matchType) + "</td>" +
+        '<td data-label="Tally">' + escapeHtml(scoreLabel(m)) + (m.notes ? '<div class="notes-preview" title="' + escapeHtml(m.notes) + '">' + escapeHtml(m.notes) + "</div>" : "") + "</td>" +
+        '<td data-label="Result"><span class="tag ' + (m.result === "Win" ? "win" : "loss") + '">' + m.result + "</span></td>" +
+        '<td data-label="P/D">' + escapeHtml(m.playDraw || "—") + "</td>" +
+        '<td class="actions-td" data-label=""><div class="row-actions">' +
+          '<button type="button" class="icon-btn" data-edit="' + escapeHtml(m.id) + '">Edit</button>' +
+          '<button type="button" class="icon-btn" data-del="' + escapeHtml(m.id) + '">Delete</button>' +
+        "</div></td></tr>";
+      return cells;
+    }).join("");
+  }
+
+
+  var lookupSelected = null;
+  var lookupHighlight = -1;
+  var lookupSuggestOpen = false;
+
+  function uniqueUsernames() {
+    var seen = Object.create(null);
+    var ordered = matches.slice().sort(function (a, b) {
+      if (a.date !== b.date) return b.date.localeCompare(a.date);
+      return (b.createdAt || "").localeCompare(a.createdAt || "");
+    });
+    ordered.forEach(function (m) {
+      var u = String(m.oppUser || "").trim();
+      if (!u) return;
+      var k = u.toLowerCase();
+      if (!seen[k]) seen[k] = { name: u, count: 0 };
+      seen[k].count += 1;
+    });
+    return Object.keys(seen).map(function (k) { return seen[k]; });
+  }
+
+  function matchesVsName(name) {
+    var k = String(name || "").trim().toLowerCase();
+    if (!k) return [];
+    return matches.filter(function (m) {
+      return String(m.oppUser || "").trim().toLowerCase() === k;
+    });
+  }
+
+  function suggestUsernames(query) {
+    var q = String(query || "").trim().toLowerCase();
+    if (!q) return [];
+    var rows = uniqueUsernames().filter(function (u) {
+      return u.name.toLowerCase().indexOf(q) !== -1;
+    });
+    rows.sort(function (a, b) {
+      var as = a.name.toLowerCase().indexOf(q) === 0;
+      var bs = b.name.toLowerCase().indexOf(q) === 0;
+      if (as !== bs) return as ? -1 : 1;
+      if (b.count !== a.count) return b.count - a.count;
+      return a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
+    });
+    return rows;
+  }
+
+  function opponentProfile(name) {
+    var list = chrono(matchesVsName(name));
+    if (!list.length) return null;
+    var canonical = list[list.length - 1].oppUser.trim();
+    var wins = 0, gw = 0, gl = 0;
+    var decks = Object.create(null);
+    var constructedN = 0, limitedN = 0, constructedW = 0, limitedW = 0;
+    list.forEach(function (m) {
+      if (m.result === "Win") wins += 1;
+      gw += m.gamesWon;
+      gl += m.gamesLost;
+      var cat = matchCategory(m);
+      if (cat === "Limited") { limitedN += 1; if (m.result === "Win") limitedW += 1; }
+      else { constructedN += 1; if (m.result === "Win") constructedW += 1; }
+      var d = m.oppDeck.trim() || "(unknown)";
+      var key = cat + "\t" + d;
+      if (!decks[key]) decks[key] = { name: d, category: cat, count: 0, lastDate: m.date };
+      decks[key].count += 1;
+      if (m.date >= decks[key].lastDate) decks[key].lastDate = m.date;
+    });
+    var deckRows = Object.keys(decks).map(function (k) { return decks[k]; });
+    deckRows.sort(function (a, b) {
+      if (a.lastDate !== b.lastDate) return b.lastDate.localeCompare(a.lastDate);
+      return b.count - a.count;
+    });
+    return {
+      name: canonical,
+      matches: list.slice().reverse(),
+      played: list.length,
+      wins: wins,
+      losses: list.length - wins,
+      gw: gw,
+      gl: gl,
+      decks: deckRows,
+      constructedN: constructedN,
+      limitedN: limitedN,
+      constructedW: constructedW,
+      limitedW: limitedW
+    };
+  }
+
+  function closeLookupSuggest() {
+    lookupSuggestOpen = false;
+    lookupHighlight = -1;
+    var box = $("lookup-suggest");
+    box.hidden = true;
+    box.innerHTML = "";
+    $("lookup-q").setAttribute("aria-expanded", "false");
+  }
+
+  function renderLookupSuggest(items) {
+    var box = $("lookup-suggest");
+    if (!lookupSuggestOpen || !items.length) {
+      closeLookupSuggest();
+      return;
+    }
+    box.hidden = false;
+    $("lookup-q").setAttribute("aria-expanded", "true");
+    box.innerHTML = items.map(function (u, i) {
+      var sel = i === lookupHighlight ? "true" : "false";
+      return '<li role="option" id="lookup-opt-' + i + '" data-name="' + escapeHtml(u.name) + '" aria-selected="' + sel + '">' +
+        "<span>@" + escapeHtml(u.name) + "</span>" +
+        '<span class="meta">' + u.count + " match" + (u.count === 1 ? "" : "es") + "</span></li>";
+    }).join("");
+  }
+
+  function renderLookupResults() {
+    var q = $("lookup-q").value.trim();
+    var panel = $("lookup-results");
+    $("lookup-clear").classList.toggle("hidden", !q);
+    if (!q) {
+      panel.hidden = true;
+      panel.innerHTML = "";
+      lookupSelected = null;
+      return;
+    }
+    if (!lookupSelected) {
+      if (suggestUsernames(q).length) {
+        panel.hidden = true;
+        panel.innerHTML = "";
+      } else {
+        panel.hidden = false;
+        panel.innerHTML = '<p class="lookup-empty">No matches logged vs this player yet.</p>';
+      }
+      return;
+    }
+    var prof = opponentProfile(lookupSelected);
+    if (!prof) {
+      panel.hidden = false;
+      panel.innerHTML = '<p class="lookup-empty">No matches logged vs this player yet.</p>';
+      return;
+    }
+    var matchWr = pct(prof.wins, prof.played);
+    var gameWr = pct(prof.gw, prof.gw + prof.gl);
+    var deckTable = prof.decks.length
+      ? '<div class="lookup-matches"><table class="data"><thead><tr><th>Deck / archetype</th><th class="num">Seen</th><th class="num">Most recent</th></tr></thead><tbody>' +
+        prof.decks.map(function (d) {
+          return "<tr><td>" + escapeHtml(d.name) + ' <span class="tag ' + (d.category === "Limited" ? "cat-l" : "cat-c") + '">' + d.category + "</span></td>" +
+            '<td class="num">' + d.count + " time" + (d.count === 1 ? "" : "s") + '</td><td class="num">' + escapeHtml(formatDate(d.lastDate)) + "</td></tr>";
+        }).join("") + "</tbody></table></div>"
+      : '<p class="lookup-empty">No decks recorded for this player.</p>';
+    var rows = prof.matches.map(function (m) {
+      var cat = matchCategory(m);
+      return "<tr>" +
+        '<td><span class="tag ' + (cat === "Limited" ? "cat-l" : "cat-c") + '">' + cat + "</span></td>" +
+        "<td>" + escapeHtml(formatDate(m.date)) + "</td>" +
+        "<td>" + escapeHtml(m.myDeck || "—") + "</td>" +
+        "<td>" + escapeHtml(m.oppDeck || "—") + "</td>" +
+        "<td>" + escapeHtml(scoreLabel(m)) + "</td>" +
+        '<td><span class="tag ' + (m.result === "Win" ? "win" : "loss") + '">' + m.result + "</span></td>" +
+        "<td>" + escapeHtml(formatRank(m)) + "</td></tr>";
+    }).join("");
+    panel.hidden = false;
+    panel.innerHTML =
+      '<div class="lookup-profile-h"><strong>@' + escapeHtml(prof.name) + "</strong><span>" + prof.played + " match" + (prof.played === 1 ? "" : "es") + " logged" +
+        (prof.constructedN && prof.limitedN ? " · Constructed " + prof.constructedW + "–" + (prof.constructedN - prof.constructedW) + " · Limited " + prof.limitedW + "–" + (prof.limitedN - prof.limitedW) : "") +
+        "</span></div>" +
+      '<div class="lookup-kpis">' +
+        '<div class="lookup-kpi"><div class="k">Match record</div><div class="v">' + prof.wins + "–" + prof.losses + '</div><div class="s">' + matchWr + " match win rate</div></div>" +
+        '<div class="lookup-kpi"><div class="k">Game record</div><div class="v">' + prof.gw + "–" + prof.gl + '</div><div class="s">' + gameWr + " game win rate</div></div>" +
+      "</div>" +
+      '<div class="lookup-subh">Decks played against you</div>' + deckTable +
+      '<div class="lookup-subh">Past matches</div>' +
+      '<div class="lookup-matches"><table class="data"><thead><tr><th>Format</th><th>Date</th><th>My deck</th><th>Their deck</th><th>Score</th><th>Result</th><th>Rank</th></tr></thead><tbody>' +
+      rows + "</tbody></table></div>";
+  }
+
+  function resolveLookupSelection(query, items) {
+    var q = String(query || "").trim().toLowerCase();
+    if (!q) return null;
+    var exact = items.filter(function (u) { return u.name.toLowerCase() === q; });
+    if (exact.length === 1) return exact[0].name;
+    if (items.length === 1) return items[0].name;
+    if (lookupSelected) {
+      var keep = items.some(function (u) { return u.name.toLowerCase() === lookupSelected.toLowerCase(); });
+      if (keep && lookupSelected.toLowerCase() === q) return lookupSelected;
+    }
+    return null;
+  }
+
+  function onLookupInput(opts) {
+    opts = opts || {};
+    var q = $("lookup-q").value;
+    var items = suggestUsernames(q);
+    if (opts.chooseName) {
+      lookupSelected = opts.chooseName;
+      $("lookup-q").value = opts.chooseName;
+      items = suggestUsernames(opts.chooseName);
+      lookupSuggestOpen = false;
+    } else if (opts.fromTyping) {
+      lookupSelected = resolveLookupSelection(q, items);
+      lookupSuggestOpen = q.trim().length > 0 && items.length > 0 && !opts.hideSuggest;
+    }
+    if (lookupSelected && items.length) {
+      // snap highlight to selected
+      lookupHighlight = items.findIndex(function (u) { return u.name.toLowerCase() === lookupSelected.toLowerCase(); });
+    } else if (lookupHighlight >= items.length) {
+      lookupHighlight = items.length ? 0 : -1;
+    }
+    renderLookupSuggest(items);
+    renderLookupResults();
+  }
+
+  function clearLookup() {
+    $("lookup-q").value = "";
+    lookupSelected = null;
+    closeLookupSuggest();
+    renderLookupResults();
+    $("lookup-q").focus();
+  }
+
+  function refreshLookup() {
+    var q = $("lookup-q").value;
+    if (!q.trim()) {
+      closeLookupSuggest();
+      renderLookupResults();
+      return;
+    }
+    var items = suggestUsernames(q);
+    if (lookupSelected && !matchesVsName(lookupSelected).length) {
+      lookupSelected = resolveLookupSelection(q, items);
+    } else if (!lookupSelected) {
+      lookupSelected = resolveLookupSelection(q, items);
+    }
+    if (lookupSuggestOpen) renderLookupSuggest(items);
+    else closeLookupSuggest();
+    renderLookupResults();
+  }
+
+
+  function currentOpenRun() {
+    for (var i = 0; i < runs.length; i++) {
+      if (runs[i].status === "open") return runs[i];
+    }
+    return null;
+  }
+
+  function matchesInRun(runId) {
+    return matches.filter(function (m) { return m.runId && m.runId === runId; });
+  }
+
+  function recordForRun(run) {
+    var list = matchesInRun(run.id);
+    var wins = list.filter(function (m) { return m.result === "Win"; }).length;
+    return { wins: wins, losses: list.length - wins, played: list.length, list: list };
+  }
+
+  function readRunCosts(run) {
+    run.entryGems = numOrEmpty($("run-entry-gems").value);
+    run.entryPacks = numOrEmpty($("run-entry-packs").value);
+    run.rewardGems = numOrEmpty($("run-reward-gems").value);
+    run.rewardPacks = numOrEmpty($("run-reward-packs").value);
+    run.updatedAt = new Date().toISOString();
+  }
+
+  function fillRunCostFields(run) {
+    $("run-entry-gems").value = run && run.entryGems !== "" ? run.entryGems : "";
+    $("run-entry-packs").value = run && run.entryPacks !== "" ? run.entryPacks : "";
+    $("run-reward-gems").value = run && run.rewardGems !== "" ? run.rewardGems : "";
+    $("run-reward-packs").value = run && run.rewardPacks !== "" ? run.rewardPacks : "";
+  }
+
+  function renderRunCard() {
+    var open = currentOpenRun();
+    $("run-empty-hint").classList.toggle("hidden", !!open);
+    $("run-open-fields").classList.toggle("hidden", !open);
+    $("btn-finish-run").classList.toggle("hidden", !open);
+    $("btn-start-run").textContent = open ? "Start new run" : "Start new run";
+    if (!open) {
+      $("run-meta").textContent = "No open run — new matches will be ungrouped.";
+      $("run-record").textContent = "—";
+      fillRunCostFields(null);
+      return;
+    }
+    var rec = recordForRun(open);
+    $("run-record").textContent = rec.wins + "–" + rec.losses;
+    $("run-meta").textContent = (open.eventType || "Limited") +
+      (open.setCode ? " · " + open.setCode : "") +
+      (open.myColors ? " · " + formatColors(open.myColors) : "") +
+      " · open";
+    fillRunCostFields(open);
+  }
+
+  function saveOpenRunCosts() {
+    var open = currentOpenRun();
+    if (!open) return;
+    readRunCosts(open);
+    persist();
+  }
+
+  async function startRun() {
+    var existing = currentOpenRun();
+    if (existing) {
+      var rec = recordForRun(existing);
+      var ok = await confirmAction(
+        "Finish the current run?",
+        "The open run is " + rec.wins + "–" + rec.losses + ". Finish it and start a new one?",
+        "Finish & start new",
+        false
+      );
+      if (!ok) return;
+      finishRun(existing, true);
+    }
+    var run = normalizeRun({
+      id: runUid(),
+      eventType: $("f-event").value || prefs.lastEventType || "Premier Draft",
+      setCode: $("f-set").value.trim() || prefs.lastSet || "",
+      myColors: colorsFromPips($("f-mycolors")) || prefs.lastMyColors || "",
+      status: "open",
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    });
+    runs.push(run);
+    persist();
+    renderAll();
+    toast("Run started. New Limited matches will attach to it.");
+  }
+
+  function finishRun(run, silent) {
+    if (!run) run = currentOpenRun();
+    if (!run) return;
+    readRunCosts(run);
+    run.status = "finished";
+    run.finishedAt = new Date().toISOString();
+    run.updatedAt = run.finishedAt;
+    persist();
+    if (!silent) {
+      var rec = recordForRun(run);
+      toast("Run finished at " + rec.wins + "–" + rec.losses + ".");
+      renderAll();
+    }
+  }
+
+  async function finishRunClicked() {
+    var open = currentOpenRun();
+    if (!open) return;
+    var rec = recordForRun(open);
+    var ok = await confirmAction(
+      "Mark this run finished?",
+      "The run will close at " + rec.wins + "–" + rec.losses + ". You can still edit matches later.",
+      "Mark finished",
+      false
+    );
+    if (!ok) return;
+    finishRun(open, false);
+  }
+
+  function renderLimitedBreakdowns(list) {
+    var el = $("breakdowns");
+    var panel = $("runs-panel");
+    if (!list.length && !runs.length) {
+      el.innerHTML = "";
+      panel.classList.add("hidden");
+      panel.innerHTML = "";
+      return;
+    }
+    var byEvent = groupStats(list, function (m) { return m.eventType || "(unknown event)"; });
+    var bySet = groupStats(list, function (m) { return m.setCode || "(unknown set)"; });
+    var byMy = groupStats(list, function (m) { return formatColors(m.myColors); });
+    var byOpp = groupStats(list, function (m) { return formatColors(m.oppColors); });
+    var byPD = groupStats(list.filter(function (m) { return m.playDraw; }), function (m) { return "On the " + m.playDraw.toLowerCase(); });
+    var unknownPD = list.filter(function (m) { return !m.playDraw; }).length;
+    var pdNote = unknownPD ? '<p style="margin:0 16px 12px;color:var(--muted);font-size:0.78rem">' + unknownPD + " match" + (unknownPD === 1 ? "" : "es") + " with play/draw unlogged.</p>" : "";
+
+    var scoredRuns = runs.map(function (r) {
+      var rec = recordForRun(r);
+      return { run: r, rec: rec };
+    }).filter(function (x) { return x.rec.played > 0 || x.run.status === "open"; });
+    var finished = scoredRuns.filter(function (x) { return x.run.status === "finished" && x.rec.played; });
+    var poolForAvg = finished.length ? finished : scoredRuns.filter(function (x) { return x.rec.played; });
+    var avg = poolForAvg.length
+      ? (poolForAvg.reduce(function (s, x) { return s + x.rec.wins; }, 0) / poolForAvg.length)
+      : null;
+    var avgLabel = avg == null ? "—" : (Math.round(avg * 10) / 10).toFixed(1);
+    var avgNote = finished.length ? "Finished runs only" : (poolForAvg.length ? "Includes open runs" : "No runs with matches yet");
+
+    el.innerHTML =
+      '<section class="card mini"><div class="card-h"><h2>By event type</h2></div>' + renderTableRows(byEvent) + "</section>" +
+      '<section class="card mini"><div class="card-h"><h2>By set</h2></div>' + renderTableRows(bySet) + "</section>" +
+      '<section class="card mini"><div class="card-h"><h2>By my color pair</h2></div>' + renderTableRows(byMy) + "</section>" +
+      '<section class="card mini"><div class="card-h"><h2>By opponent colors</h2></div>' + renderTableRows(byOpp) + "</section>" +
+      '<section class="card mini"><div class="card-h"><h2>Play / draw (game 1)</h2></div>' + (byPD.length ? renderTableRows(byPD) : '<p class="empty-hint">Log play or draw on a match to see this split.</p>') + pdNote + "</section>" +
+      '<section class="card mini"><div class="card-h"><h2>Average wins per run</h2></div><div class="kpis" style="grid-template-columns:1fr"><div class="kpi"><div class="k">Avg. match wins</div><div class="v">' + avgLabel + '</div><div class="s">' + avgNote + "</div></div></div></section>" +
+      '<section class="card mini" style="grid-column:1/-1"><div class="card-h"><h2>My colors vs opponent colors</h2></div>' + renderColorMatrix(list) + "</section>";
+
+    renderRunHistory(panel, scoredRuns);
+  }
+
+  function renderColorMatrix(list) {
+    var mines = uniqueSorted(list.map(function (m) { return formatColors(m.myColors); }));
+    var opps = uniqueSorted(list.map(function (m) { return formatColors(m.oppColors); }));
+    if (!mines.length || !opps.length) return '<p class="empty-hint">Matchup data will appear here.</p>';
+    var cells = Object.create(null);
+    list.forEach(function (m) {
+      var a = formatColors(m.myColors);
+      var b = formatColors(m.oppColors);
+      var k = a + "\t" + b;
+      if (!cells[k]) cells[k] = { w: 0, l: 0 };
+      if (m.result === "Win") cells[k].w += 1;
+      else cells[k].l += 1;
+    });
+    var head = "<th>My colors</th>" + opps.map(function (o) { return "<th>" + escapeHtml(o) + "</th>"; }).join("");
+    var body = mines.map(function (d) {
+      var tds = opps.map(function (o) {
+        var c = cells[d + "\t" + o];
+        if (!c) return "<td>—</td>";
+        var n = c.w + c.l;
+        var rate = pct(c.w, n);
+        var color = c.w / n >= 0.5 ? "var(--win)" : "var(--loss)";
+        return '<td class="cell-wr" style="color:' + color + '">' + rate + "<small>" + c.w + "–" + c.l + "</small></td>";
+      }).join("");
+      return "<tr><td>" + escapeHtml(d) + "</td>" + tds + "</tr>";
+    }).join("");
+    return '<div class="matrix-wrap"><table class="data matrix"><thead><tr>' + head + "</tr></thead><tbody>" + body + "</tbody></table></div>";
+  }
+
+  function renderRunHistory(panel, scored) {
+    panel.classList.remove("hidden");
+    if (!scored.length) {
+      panel.innerHTML = '<section class="card"><div class="card-h"><h2>Run history</h2></div><p class="empty-hint">Start a run to track trophy records like 7–2 or 3–3.</p></section>';
+      return;
+    }
+    var rows = scored.slice().sort(function (a, b) {
+      return (b.run.createdAt || "").localeCompare(a.run.createdAt || "");
+    }).map(function (x) {
+      var r = x.run, rec = x.rec;
+      var entry = [];
+      if (r.entryGems !== "") entry.push(r.entryGems + " gems");
+      if (r.entryPacks !== "") entry.push(r.entryPacks + " packs");
+      var reward = [];
+      if (r.rewardGems !== "") reward.push(r.rewardGems + " gems");
+      if (r.rewardPacks !== "") reward.push(r.rewardPacks + " packs");
+      var started = r.createdAt ? formatDate(r.createdAt.slice(0, 10)) : "—";
+      return "<tr><td>" + escapeHtml(started) + "</td><td>" + escapeHtml(r.eventType) + "</td><td>" + escapeHtml(r.setCode || "—") + "</td><td>" +
+        escapeHtml(formatColors(r.myColors)) + '</td><td class="num"><strong>' + rec.wins + "–" + rec.losses + "</strong></td><td>" +
+        (r.status === "open" ? '<span class="tag cat-l">Open</span>' : '<span class="tag">Finished</span>') + "</td><td>" +
+        escapeHtml(entry.join(", ") || "—") + "</td><td>" + escapeHtml(reward.join(", ") || "—") + "</td></tr>";
+    }).join("");
+    panel.innerHTML = '<section class="card"><div class="card-h"><h2>Run history</h2><p>' + scored.length + " run" + (scored.length === 1 ? "" : "s") + '</p></div><div class="hist-table-wrap"><table class="data"><thead><tr><th>Started</th><th>Event</th><th>Set</th><th>Colors</th><th class="num">Record</th><th>Status</th><th>Entry</th><th>Rewards</th></tr></thead><tbody>' + rows + "</tbody></table></div></section>";
+  }
+
+  function renderAllOverview() {
+    var constructed = filteredMatches(matches.filter(function (m) { return matchCategory(m) === "Constructed"; }));
+    var limited = filteredMatches(matches.filter(function (m) { return matchCategory(m) === "Limited"; }));
+    function rec(list) {
+      var w = list.filter(function (m) { return m.result === "Win"; }).length;
+      return { w: w, l: list.length - w, n: list.length, wr: pct(w, list.length) };
+    }
+    var c = rec(constructed), l = rec(limited);
+    $("kpis").innerHTML =
+      '<div class="kpi"><div class="k">Constructed</div><div class="v">' + (c.n ? c.w + "–" + c.l : "0–0") + '</div><div class="s">' + (c.n ? c.wr + " · " + c.n + " matches" : "No constructed matches") + "</div></div>" +
+      '<div class="kpi"><div class="k">Limited</div><div class="v">' + (l.n ? l.w + "–" + l.l : "0–0") + '</div><div class="s">' + (l.n ? l.wr + " · " + l.n + " matches" : "No limited matches") + "</div></div>" +
+      '<div class="kpi"><div class="k">Formats</div><div class="v">Split</div><div class="s">Win rates stay in their own tab so they never mix</div></div>';
+    $("stats-count").textContent = (constructed.length + limited.length) + " matches across formats";
+    $("chart-legend").hidden = true;
+    $("chart").innerHTML = '<div class="empty-hint"><strong>Stats stay split by format</strong>Open the Constructed or Limited tab for full dashboards, charts, and filters. Records above are listed separately, never combined.</div>';
+    $("breakdowns").innerHTML = "";
+    $("runs-panel").classList.add("hidden");
+    renderHistory(filteredMatches(matches.slice()));
+  }
+
+  function applyCategoryView() {
+    var cat = activeCategory;
+    Array.prototype.forEach.call(document.querySelectorAll("#cat-tabs button"), function (btn) {
+      btn.setAttribute("aria-pressed", btn.getAttribute("data-cat") === cat ? "true" : "false");
+    });
+    $("constructed-fields").classList.toggle("hidden", cat !== "Constructed");
+    $("limited-fields").classList.toggle("hidden", cat !== "Limited");
+    $("run-card").classList.toggle("hidden", cat !== "Limited");
+    $("log-card").classList.toggle("hidden", cat === "All");
+    $("filter-constructed").classList.toggle("hidden", cat === "Limited");
+    document.querySelectorAll(".filter-limited").forEach(function (el) {
+      el.classList.toggle("hidden", cat === "Constructed");
+    });
+    $("form-sub").textContent = cat === "Limited"
+      ? "Last set, colors, and Limited rank remembered"
+      : "Fast entry · last deck & rank remembered";
+    $("rank-label").textContent = cat === "Limited" ? "Limited rank when played" : "Rank when played";
+    $("stats-title").textContent = cat === "Limited" ? "Limited stats" : (cat === "All" ? "Overview" : "Climb stats");
+    $("hist-search").placeholder = cat === "Limited"
+      ? "Search opponent, colors, or set…"
+      : "Search opponent username or deck…";
+  }
+
+  function setCategory(cat, opts) {
+    opts = opts || {};
+    if (cat !== "Constructed" && cat !== "Limited" && cat !== "All") return;
+    if (editingId && !opts.fromEdit && cat !== "All") {
+      var m = matches.find(function (x) { return x.id === editingId; });
+      if (m && matchCategory(m) !== cat) resetForm(true);
+    }
+    if (editingId && cat === "All") resetForm(true);
+    var switching = activeCategory !== cat;
+    activeCategory = cat;
+    prefs.category = cat;
+    persist();
+    applyCategoryView();
+    if (switching && cat !== "All" && !editingId) {
+      var rp = categoryRankPrefs();
+      form.matchType = rp.matchType;
+      form.rankColor = rp.rankColor;
+      form.rankTier = rp.rankTier;
+      setSeg($("f-type"), form.matchType);
+      renderRankPills();
+      renderScoreButtons();
+    }
+    if (!opts.skipRender) renderAll();
+  }
+
+  function renderAll() {
+    applyCategoryView();
+    fillDatalists();
+    fillFilterOptions();
+    if (activeCategory === "All") {
+      renderAllOverview();
+    } else {
+      var list = filteredMatches();
+      renderKpis(list);
+      renderChart(list);
+      if (activeCategory === "Limited") {
+        renderLimitedBreakdowns(list);
+        renderRunCard();
+      } else {
+        renderBreakdowns(list);
+        $("runs-panel").classList.add("hidden");
+        $("runs-panel").innerHTML = "";
+      }
+      renderHistory(list);
+    }
+    refreshLookup();
+  }
+
+
+
+  function csvEscape(v) {
+    var s = String(v == null ? "" : v);
+    if (/[",\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function download(filename, text, mime) {
+    var blob = new Blob([text], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function exportJSON() {
+    var payload = {
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      matches: matches,
+      runs: runs
+    };
+    download("mtg-arena-tracker.json", JSON.stringify(payload, null, 2), "application/json");
+    var extra = runs.length ? " and " + runs.length + " run" + (runs.length === 1 ? "" : "s") : "";
+    toast("Exported " + matches.length + " match" + (matches.length === 1 ? "" : "es") + extra + " as JSON.");
+  }
+
+  function exportCSV() {
+    var headers = ["Category", "Date", "Rank", "Mythic", "My Deck", "Opponent Deck", "Opponent", "Type", "Games Won", "Games Lost", "Score", "Result", "Play/Draw", "Event Type", "Set", "My Colors", "Opponent Colors", "Archetype", "Run Id", "Notes", "Id"];
+    var lines = [headers.join(",")];
+    chrono(matches).forEach(function (m) {
+      lines.push([
+        matchCategory(m),
+        m.date,
+        formatRank(m),
+        m.mythicMark || "",
+        m.myDeck,
+        m.oppDeck,
+        m.oppUser,
+        m.matchType,
+        m.gamesWon,
+        m.gamesLost,
+        scoreLabel(m),
+        m.result,
+        m.playDraw,
+        m.eventType || "",
+        m.setCode || "",
+        m.myColors || "",
+        m.oppColors || "",
+        m.limitedArchetype || "",
+        m.runId || "",
+        m.notes,
+        m.id
+      ].map(csvEscape).join(","));
+    });
+    download("mtg-arena-tracker.csv", lines.join("\r\n"), "text/csv");
+    toast("Exported " + matches.length + " match" + (matches.length === 1 ? "" : "es") + " as CSV.");
+  }
+
+  function importJSONText(text) {
+    var parsed;
+    try { parsed = JSON.parse(text); }
+    catch (e) { return { error: "That file isn’t valid JSON." }; }
+    var incoming = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.matches) ? parsed.matches : null);
+    if (!incoming) return { error: "JSON must be an array of matches or { matches: [...] }." };
+    var byId = Object.create(null);
+    matches.forEach(function (m) { byId[m.id] = m; });
+    var added = 0, updated = 0, skipped = 0;
+    incoming.forEach(function (raw) {
+      var n = normalizeMatch(raw);
+      if (!n) { skipped += 1; return; }
+      if (raw && typeof raw.id === "string" && byId[raw.id]) {
+        n.id = raw.id;
+        n.createdAt = byId[raw.id].createdAt || n.createdAt;
+        var idx = matches.findIndex(function (m) { return m.id === raw.id; });
+        matches[idx] = n;
+        byId[n.id] = n;
+        updated += 1;
+      } else {
+        if (byId[n.id]) n.id = uid();
+        matches.push(n);
+        byId[n.id] = n;
+        added += 1;
+      }
+    });
+    var runsIn = parsed && !Array.isArray(parsed) && Array.isArray(parsed.runs) ? parsed.runs : [];
+    var byRun = Object.create(null);
+    runs.forEach(function (r) { byRun[r.id] = r; });
+    var runsAdded = 0, runsUpdated = 0, runsSkipped = 0;
+    runsIn.forEach(function (raw) {
+      var n = normalizeRun(raw);
+      if (!n) { runsSkipped += 1; return; }
+      if (raw && typeof raw.id === "string" && byRun[raw.id]) {
+        n.id = raw.id;
+        n.createdAt = byRun[raw.id].createdAt || n.createdAt;
+        var idx = runs.findIndex(function (r) { return r.id === raw.id; });
+        runs[idx] = n;
+        byRun[n.id] = n;
+        runsUpdated += 1;
+      } else {
+        if (byRun[n.id]) n.id = runUid();
+        runs.push(n);
+        byRun[n.id] = n;
+        runsAdded += 1;
+      }
+    });
+    persist();
+    renderAll();
+    fillDatalists();
+    return { added: added, updated: updated, skipped: skipped, runsAdded: runsAdded, runsUpdated: runsUpdated, runsSkipped: runsSkipped };
+  }
+
+  function onImportFile(e) {
+    var file = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var result = importJSONText(String(reader.result || ""));
+      if (result.error) { toast(result.error); return; }
+      var bits = [];
+      if (result.added) bits.push(result.added + " new");
+      if (result.updated) bits.push(result.updated + " updated");
+      if (result.skipped) bits.push(result.skipped + " skipped");
+      if (result.runsAdded) bits.push(result.runsAdded + " new runs");
+      if (result.runsUpdated) bits.push(result.runsUpdated + " runs updated");
+      toast(bits.length ? "Imported: " + bits.join(", ") + "." : "No new matches in that file.");
+    };
+    reader.onerror = function () { toast("Could not read that file."); };
+    reader.readAsText(file);
+  }
+
+  function bind() {
+    bindSeg($("f-type"), function (val) {
+      form.matchType = val;
+      form.gamesWon = null;
+      form.gamesLost = null;
+      form.result = "";
+      form.resultManual = false;
+      setSeg($("f-result"), "");
+      renderScoreButtons();
+    });
+    bindSeg($("f-result"), function (val) {
+      form.result = val;
+      form.resultManual = true;
+    });
+    bindSeg($("f-playdraw"), function (val) {
+      form.playDraw = val;
+    });
+    $("f-score").addEventListener("click", function (e) {
+      var btn = e.target.closest("button");
+      if (!btn) return;
+      applyScore(Number(btn.getAttribute("data-won")), Number(btn.getAttribute("data-lost")));
+    });
+    $("match-form").addEventListener("submit", saveMatch);
+    $("btn-cancel-edit").addEventListener("click", function () {
+      resetForm(true);
+      $("f-mydeck").value = prefs.myDeck || "";
+    });
+    $("btn-export-json").addEventListener("click", exportJSON);
+    $("btn-export-csv").addEventListener("click", exportCSV);
+    $("btn-import").addEventListener("click", function () { $("import-file").click(); });
+    $("import-file").addEventListener("change", onImportFile);
+    ["flt-from", "flt-to", "flt-deck", "flt-rank", "flt-type"].forEach(function (id) {
+      $(id).addEventListener("change", renderAll);
+    });
+    $("btn-clear-filters").addEventListener("click", function () {
+      $("flt-from").value = "";
+      $("flt-to").value = "";
+      $("flt-deck").value = "";
+      $("flt-rank").value = "";
+      $("flt-type").value = "";
+      $("flt-event").value = "";
+      $("flt-set").value = "";
+      $("flt-colors").value = "";
+      renderAll();
+    });
+    $("hist-search").addEventListener("input", function () {
+      renderHistory(filteredMatches());
+    });
+    $("hist-table").tHead.addEventListener("click", function (e) {
+      var btn = e.target.closest("button[data-sort]");
+      if (!btn) return;
+      var key = btn.getAttribute("data-sort");
+      if (sortState.key === key) sortState.dir = sortState.dir === "asc" ? "desc" : "asc";
+      else { sortState.key = key; sortState.dir = key === "date" ? "desc" : "asc"; }
+      renderHistory(filteredMatches());
+    });
+    $("hist-table").tBodies[0].addEventListener("click", function (e) {
+      var edit = e.target.closest("[data-edit]");
+      var del = e.target.closest("[data-del]");
+      if (edit) startEdit(edit.getAttribute("data-edit"));
+      if (del) deleteMatch(del.getAttribute("data-del"));
+    });
+    $("confirm-cancel").addEventListener("click", function () { closeConfirm(false); });
+    $("confirm-ok").addEventListener("click", function () { closeConfirm(true); });
+    $("confirm-overlay").addEventListener("click", function (e) {
+      if (e.target === $("confirm-overlay")) closeConfirm(false);
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && $("confirm-overlay").classList.contains("on")) {
+        closeConfirm(false);
+        return;
+      }
+      if (e.key === "Escape" && lookupSuggestOpen) {
+        closeLookupSuggest();
+        e.preventDefault();
+      }
+    });
+    $("lookup-q").addEventListener("input", function () {
+      onLookupInput({ fromTyping: true });
+    });
+    $("lookup-q").addEventListener("focus", function () {
+      if ($("lookup-q").value.trim()) onLookupInput({ fromTyping: true });
+    });
+    $("lookup-q").addEventListener("keydown", function (e) {
+      var items = suggestUsernames($("lookup-q").value);
+      if (e.key === "ArrowDown" && items.length) {
+        e.preventDefault();
+        lookupSuggestOpen = true;
+        lookupHighlight = Math.min(items.length - 1, (lookupHighlight < 0 ? -1 : lookupHighlight) + 1);
+        renderLookupSuggest(items);
+      } else if (e.key === "ArrowUp" && items.length) {
+        e.preventDefault();
+        lookupSuggestOpen = true;
+        lookupHighlight = Math.max(0, (lookupHighlight < 0 ? items.length : lookupHighlight) - 1);
+        renderLookupSuggest(items);
+      } else if (e.key === "Enter") {
+        if (lookupSuggestOpen && lookupHighlight >= 0 && items[lookupHighlight]) {
+          e.preventDefault();
+          onLookupInput({ chooseName: items[lookupHighlight].name });
+        }
+      }
+    });
+    $("lookup-suggest").addEventListener("mousedown", function (e) {
+      var li = e.target.closest("li[data-name]");
+      if (!li) return;
+      e.preventDefault();
+      onLookupInput({ chooseName: li.getAttribute("data-name") });
+    });
+    $("lookup-clear").addEventListener("click", clearLookup);
+    document.addEventListener("mousedown", function (e) {
+      if (!$("lookup-card").contains(e.target)) closeLookupSuggest();
+    });
+    $("cat-tabs").addEventListener("click", function (e) {
+      var btn = e.target.closest("button[data-cat]");
+      if (!btn) return;
+      setCategory(btn.getAttribute("data-cat"));
+    });
+    function onPipClick(e) {
+      var btn = e.target.closest("button[data-color]");
+      if (!btn) return;
+      var on = btn.getAttribute("aria-pressed") === "true";
+      btn.setAttribute("aria-pressed", on ? "false" : "true");
+      syncPipCode(btn.parentNode);
+    }
+    $("f-mycolors").addEventListener("click", onPipClick);
+    $("f-oppcolors").addEventListener("click", onPipClick);
+    $("f-event").addEventListener("change", function () {
+      if (form.gamesWon != null) return;
+      var ev = $("f-event").value;
+      var next = TRADITIONAL_EVENTS[ev] ? "Bo3" : "Bo1";
+      form.matchType = next;
+      setSeg($("f-type"), form.matchType);
+      renderScoreButtons();
+    });
+    $("btn-start-run").addEventListener("click", function () { startRun(); });
+    $("btn-finish-run").addEventListener("click", function () { finishRunClicked(); });
+    ["run-entry-gems", "run-entry-packs", "run-reward-gems", "run-reward-packs"].forEach(function (id) {
+      $(id).addEventListener("change", saveOpenRunCosts);
+    });
+    ["flt-event", "flt-set", "flt-colors"].forEach(function (id) {
+      $(id).addEventListener("change", renderAll);
+    });
+  }
+
+  // Expose a small test hook for automated checks (no UI impact).
+  window.__mtgTracker = {
+    getMatches: function () { return matches.slice(); },
+    getRuns: function () { return runs.slice(); },
+    importJSONText: importJSONText,
+    setCategory: function (cat) { setCategory(cat); },
+    getCategory: function () { return activeCategory; },
+    startRun: function () { return startRun(); },
+    finishRun: function () { return finishRunClicked(); },
+    currentOpenRun: function () { return currentOpenRun(); },
+    resetAll: function () {
+      matches = [];
+      runs = [];
+      persist();
+      resetForm(false);
+      clearLookup();
+      renderAll();
+    },
+    lookup: function (query) {
+      $("lookup-q").value = query == null ? "" : String(query);
+      onLookupInput({ fromTyping: true, hideSuggest: false });
+      return {
+        query: $("lookup-q").value,
+        selected: lookupSelected,
+        suggestions: suggestUsernames($("lookup-q").value).map(function (u) { return u.name; }),
+        resultsVisible: !$("lookup-results").hidden,
+        resultsText: $("lookup-results").innerText
+      };
+    }
+  };
+
+  function ensureEventOptions() {
+    $("f-event").innerHTML = EVENT_TYPES.map(function (ev) {
+      return "<option value=\"" + escapeHtml(ev) + "\">" + escapeHtml(ev) + "</option>";
+    }).join("");
+  }
+
+  loadState();
+  ensureEventOptions();
+  renderColorPips($("f-mycolors"), prefs.lastMyColors || "");
+  renderColorPips($("f-oppcolors"), "");
+  bind();
+  applyCategoryView();
+  resetForm(false);
+  $("f-date").value = todayISO();
+  renderAll();
+})();
+  </script>
+</body>
+</html>
