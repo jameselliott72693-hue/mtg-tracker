@@ -188,7 +188,7 @@
       .rank-tier-row { grid-template-columns: 1fr !important; }
     }
 
-    input[type="text"], input[type="date"], input[type="search"], textarea, select {
+    input[type="text"], input[type="date"], input[type="search"], input[type="number"], textarea, select {
       width: 100%;
       background: var(--bg-2);
       border: 1px solid var(--line);
@@ -804,6 +804,190 @@
 
     #runs-panel { margin-top: 16px; }
 
+
+    .backup-nudge {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: -6px 0 14px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, rgba(226, 184, 74, 0.14), rgba(226, 184, 74, 0.05));
+      border: 1px solid var(--gold-line);
+      font-size: 0.88rem;
+    }
+    .backup-nudge .nudge-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .backup-nudge .btn { min-height: 34px; padding: 5px 11px; font-size: 0.82rem; }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: -4px 0 16px;
+    }
+    .top-bar .cat-tabs { margin: 0; }
+
+    /* Matchup Matrix enhancements */
+    table.matrix td.cell-hit {
+      cursor: pointer;
+      border-radius: 6px;
+      transition: background .12s, box-shadow .12s;
+    }
+    table.matrix td.cell-good { background: rgba(93, 202, 142, 0.15); color: var(--win); }
+    table.matrix td.cell-mid { background: rgba(226, 184, 74, 0.11); color: var(--gold); }
+    table.matrix td.cell-bad { background: rgba(224, 108, 108, 0.15); color: var(--loss); }
+    table.matrix td.cell-hit:hover { box-shadow: inset 0 0 0 1.5px var(--gold-line); }
+    table.matrix td.cell-active { box-shadow: inset 0 0 0 2px var(--gold); }
+
+    .matchup-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-line);
+      color: var(--gold);
+      border-radius: 999px;
+      padding: 4px 10px 4px 12px;
+      font-size: 0.82rem;
+      font-weight: 650;
+    }
+    .matchup-pill button {
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font-size: 1rem;
+      line-height: 1;
+      padding: 0 2px;
+    }
+
+    /* Sideboard callout inside Opponent Lookup */
+    .sb-callout {
+      margin-top: 12px;
+      background: linear-gradient(180deg, rgba(226, 184, 74, 0.08), rgba(226, 184, 74, 0.02));
+      border: 1px solid var(--gold-line);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .sb-callout-h {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .sb-callout-h strong { font-family: var(--serif); color: var(--gold); font-size: 1rem; }
+    .sb-callout-h span { color: var(--muted); font-size: 0.78rem; }
+    .sb-swap-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 600px) { .sb-swap-grid { grid-template-columns: 1fr; } }
+    .sb-box {
+      background: var(--bg-2);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.86rem;
+    }
+    .sb-box .sb-lbl { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; margin-bottom: 4px; }
+    .sb-box.in .sb-lbl { color: var(--win); }
+    .sb-box.out .sb-lbl { color: var(--loss); }
+    .sb-notes { margin: 8px 0 0; color: var(--text-dim); font-size: 0.84rem; }
+
+    /* Large modal for Decks & Sideboards and Arena Log Import */
+    .modal-wide {
+      width: min(860px, 100%);
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .modal-head h3 { margin: 0; }
+    .decks-grid {
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 720px) { .decks-grid { grid-template-columns: 1fr; } }
+    .deck-list {
+      display: grid;
+      gap: 6px;
+      max-height: 420px;
+      overflow-y: auto;
+    }
+    .deck-item {
+      text-align: left;
+      border: 1px solid var(--line);
+      background: var(--bg-2);
+      border-radius: 10px;
+      padding: 8px 10px;
+      color: var(--text-dim);
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .deck-item:hover { border-color: var(--line-strong); color: var(--text); }
+    .deck-item[aria-pressed="true"] {
+      background: var(--gold-soft);
+      border-color: var(--gold-line);
+      color: var(--text);
+    }
+    .deck-item .badge {
+      font-size: 0.7rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .sb-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr auto;
+      gap: 8px;
+      align-items: start;
+      padding: 10px;
+      background: var(--bg-2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+    .sb-row .sb-row-notes { grid-column: 1 / -2; }
+    @media (max-width: 680px) {
+      .sb-row { grid-template-columns: 1fr; }
+      .sb-row .sb-row-notes { grid-column: 1; }
+    }
+    .sb-list { display: grid; gap: 8px; margin-top: 8px; }
+
+    .run-net-badge {
+      display: inline-block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--bg-2);
+      margin-top: 4px;
+    }
+    .run-net-badge.pos { color: var(--win); border-color: rgba(93,202,142,0.4); background: var(--win-bg); }
+    .run-net-badge.neg { color: var(--loss); border-color: rgba(224,108,108,0.4); background: var(--loss-bg); }
+
+    .roi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 8px;
+      padding: 8px 16px 14px;
+    }
+    .log-preview-table { max-height: 320px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; margin: 12px 0; }
+    .log-preview-table table { margin: 0; }
+
+    #import-log-file { display: none; }
     #import-file { display: none; }
     .hidden, [hidden] { display: none !important; }
   </style>
@@ -824,12 +1008,23 @@
         </div>
       </div>
       <div class="head-actions">
+        <button type="button" class="btn" id="btn-decks">Decks &amp; Sideboards</button>
         <button type="button" class="btn btn-ghost" id="btn-export-json">Export JSON</button>
         <button type="button" class="btn btn-ghost" id="btn-export-csv">Export CSV</button>
         <button type="button" class="btn" id="btn-import">Import JSON</button>
+        <button type="button" class="btn" id="btn-import-log">Import Arena Log</button>
         <input type="file" id="import-file" accept="application/json,.json" />
+        <input type="file" id="import-log-file" accept=".log,.txt,text/plain" />
       </div>
     </header>
+
+    <div class="backup-nudge hidden" id="backup-nudge" role="status">
+      <span id="backup-nudge-text">You’ve logged 10+ matches since your last backup.</span>
+      <div class="nudge-actions">
+        <button type="button" class="btn btn-gold" id="btn-nudge-export">Export backup now</button>
+        <button type="button" class="btn btn-ghost" id="btn-nudge-dismiss">Dismiss for now</button>
+      </div>
+    </div>
 
     <div class="cat-tabs" id="cat-tabs" role="tablist" aria-label="Format category">
       <button type="button" role="tab" data-cat="Constructed" aria-pressed="true" id="tab-constructed">Constructed</button>
@@ -841,11 +1036,11 @@
       <div class="lookup-bar">
         <div class="lookup-copy">
           <h2>Opponent lookup</h2>
-          <p>See their decks mid-match</p>
+          <p>Search opponent username or archetype · shows decks &amp; sideboard swaps</p>
         </div>
         <div class="lookup-search">
           <label class="sr-only" for="lookup-q">Search opponent username</label>
-          <input type="search" id="lookup-q" placeholder="Type an opponent’s Arena username…" autocomplete="off" spellcheck="false" maxlength="40" aria-autocomplete="list" aria-controls="lookup-suggest" aria-expanded="false" />
+          <input type="search" id="lookup-q" placeholder="Type an opponent’s username or archetype (e.g. Dimir Midrange)…" autocomplete="off" spellcheck="false" maxlength="40" aria-autocomplete="list" aria-controls="lookup-suggest" aria-expanded="false" />
           <button type="button" class="lookup-clear hidden" id="lookup-clear" aria-label="Clear opponent lookup">&times;</button>
           <ul class="lookup-suggest" id="lookup-suggest" role="listbox" hidden></ul>
         </div>
@@ -860,23 +1055,28 @@
           <div>
             <h2 style="margin:0">Event run</h2>
             <p class="run-meta" id="run-meta">No open run</p>
+            <div id="run-net-wrap" class="hidden"><span class="run-net-badge" id="run-net-badge"></span></div>
           </div>
           <div class="run-record" id="run-record">—</div>
         </div>
         <div class="run-body">
           <p id="run-empty-hint" class="run-meta" style="margin:0">Start a run to group this draft or sealed event. New Limited matches will attach automatically.</p>
-          <div id="run-open-fields" class="hidden">
+          <div id="run-open-fields" class="hidden" style="display:grid;gap:10px">
             <div class="row row-2">
               <div class="field">
-                <label for="run-entry-gems">Entry gems</label>
-                <input type="number" id="run-entry-gems" min="0" step="1" placeholder="e.g. 1500" />
+                <label for="run-entry-cost">Entry cost</label>
+                <input type="number" id="run-entry-cost" min="0" step="1" placeholder="e.g. 1500" />
               </div>
               <div class="field">
-                <label for="run-entry-packs">Entry packs</label>
-                <input type="number" id="run-entry-packs" min="0" step="1" placeholder="0" />
+                <label for="run-entry-currency">Currency</label>
+                <select id="run-entry-currency">
+                  <option value="Gems">Gems</option>
+                  <option value="Gold">Gold</option>
+                  <option value="Token">Draft Token</option>
+                </select>
               </div>
             </div>
-            <div class="row row-2">
+            <div class="row row-3">
               <div class="field">
                 <label for="run-reward-gems">Reward gems</label>
                 <input type="number" id="run-reward-gems" min="0" step="1" placeholder="—" />
@@ -884,6 +1084,16 @@
               <div class="field">
                 <label for="run-reward-packs">Reward packs</label>
                 <input type="number" id="run-reward-packs" min="0" step="1" placeholder="—" />
+              </div>
+              <div class="field">
+                <label for="run-reward-playin">Play-In pts</label>
+                <input type="number" id="run-reward-playin" min="0" step="1" placeholder="—" />
+              </div>
+            </div>
+            <div class="row row-2">
+              <div class="field">
+                <label for="run-entry-packs">Entry packs <span style="font-weight:600;letter-spacing:0;text-transform:none;color:#6e6a62">(opt)</span></label>
+                <input type="number" id="run-entry-packs" min="0" step="1" placeholder="0" />
               </div>
             </div>
           </div>
@@ -910,11 +1120,17 @@
               <input type="date" id="f-date" required />
             </div>
             <div class="field">
-              <span class="lbl" id="type-label">Match type</span>
-              <div class="seg" id="f-type" role="group" aria-labelledby="type-label">
-                <button type="button" data-val="Bo1" aria-pressed="true">Bo1</button>
-                <button type="button" data-val="Bo3" aria-pressed="false">Bo3</button>
-              </div>
+              <label for="f-season">Season</label>
+              <input type="text" id="f-season" list="list-seasons" maxlength="32" placeholder="e.g. 2026-12" />
+              <datalist id="list-seasons"></datalist>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="lbl" id="type-label">Match type</span>
+            <div class="seg" id="f-type" role="group" aria-labelledby="type-label">
+              <button type="button" data-val="Bo1" aria-pressed="true">Bo1</button>
+              <button type="button" data-val="Bo3" aria-pressed="false">Bo3</button>
             </div>
           </div>
 
@@ -1006,6 +1222,17 @@
           </div>
 
           <div class="field">
+            <span class="lbl" id="mull-label">Game 1 mulligan <span style="font-weight:600;letter-spacing:0;text-transform:none">(optional)</span></span>
+            <div class="seg" id="f-mulligan" role="group" aria-labelledby="mull-label">
+              <button type="button" data-val="" aria-pressed="true">—</button>
+              <button type="button" data-val="7" aria-pressed="false">Kept 7</button>
+              <button type="button" data-val="6" aria-pressed="false">6</button>
+              <button type="button" data-val="5" aria-pressed="false">5</button>
+              <button type="button" data-val="4-" aria-pressed="false">4-</button>
+            </div>
+          </div>
+
+          <div class="field">
             <label for="f-notes">Notes <span style="font-weight:600;letter-spacing:0;text-transform:none;color:#6e6a62">(optional)</span></label>
             <textarea id="f-notes" maxlength="500" placeholder="Mulligans, key turns, sideboard notes…"></textarea>
           </div>
@@ -1031,6 +1258,10 @@
             <div class="field">
               <label for="flt-to">To</label>
               <input type="date" id="flt-to" />
+            </div>
+            <div class="field">
+              <label for="flt-season">Season</label>
+              <select id="flt-season"><option value="">All seasons</option></select>
             </div>
             <div class="field" id="filter-constructed">
               <label for="flt-deck">My deck</label>
@@ -1084,6 +1315,7 @@
       </div>
       <div class="hist-tools">
         <input type="search" id="hist-search" placeholder="Search opponent username or deck…" />
+        <div id="matchup-filter-pill"></div>
       </div>
       <div class="hist-table-wrap">
         <table class="data history-table" id="hist-table">
@@ -1094,7 +1326,7 @@
     </section>
 
     <footer class="app-foot">
-      Data stays on this device in your browser. Export a JSON backup if you switch phones or browsers.
+      Data stays on this device in your browser. Export a JSON backup if you switch phones or browsers. <span id="foot-backup-status"></span>
     </footer>
   </div>
 
@@ -1105,6 +1337,69 @@
       <div class="form-actions">
         <button type="button" class="btn btn-ghost" id="confirm-cancel">Cancel</button>
         <button type="button" class="btn btn-danger" id="confirm-ok">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="decks-overlay" role="dialog" aria-modal="true" aria-labelledby="decks-title">
+    <div class="modal modal-wide">
+      <div class="modal-head">
+        <h3 id="decks-title">Decks &amp; Sideboard Guides</h3>
+        <button type="button" class="btn btn-ghost" id="btn-decks-close">Close</button>
+      </div>
+      <div class="decks-grid">
+        <div>
+          <div class="field" style="margin-bottom:8px">
+            <label for="deck-new-name">Add deck profile</label>
+            <div style="display:flex;gap:6px">
+              <input type="text" id="deck-new-name" maxlength="80" placeholder="Deck name…" />
+              <button type="button" class="btn btn-gold" id="btn-deck-add">Add</button>
+            </div>
+          </div>
+          <div class="deck-list" id="deck-list"></div>
+        </div>
+        <div id="deck-editor-wrap">
+          <p class="empty-hint" id="deck-editor-empty">Select a Constructed deck on the left or add a new one to attach an Arena decklist and sideboard guide.</p>
+          <div id="deck-editor" class="hidden" style="display:grid;gap:12px">
+            <div class="field">
+              <label for="deck-edit-name">Deck name</label>
+              <input type="text" id="deck-edit-name" maxlength="80" />
+            </div>
+            <div class="field">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <label for="deck-edit-list">Arena decklist (import format)</label>
+                <button type="button" class="btn btn-ghost" id="btn-deck-copy" style="min-height:30px;padding:3px 10px;font-size:0.78rem">Copy list</button>
+              </div>
+              <textarea id="deck-edit-list" rows="7" placeholder="Deck&#10;4 Hired Claw (BLB) 140&#10;...&#10;&#10;Sideboard&#10;2 Ghost Vacuum (DSK) 248" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:0.82rem;min-height:140px"></textarea>
+            </div>
+            <div class="field">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span class="lbl">Sideboard guide by opponent archetype</span>
+                <button type="button" class="btn" id="btn-sb-add" style="min-height:32px;padding:4px 10px;font-size:0.8rem">+ Add matchup</button>
+              </div>
+              <div class="sb-list" id="sb-list"></div>
+            </div>
+            <div class="form-actions" style="justify-content:space-between">
+              <button type="button" class="btn btn-danger" id="btn-deck-delete">Delete profile</button>
+              <button type="button" class="btn btn-gold" id="btn-deck-save">Save deck profile</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="log-import-overlay" role="dialog" aria-modal="true" aria-labelledby="log-import-title">
+    <div class="modal modal-wide">
+      <div class="modal-head">
+        <h3 id="log-import-title">Import from MTG Arena Player.log</h3>
+        <button type="button" class="btn btn-ghost" id="btn-log-close">Close</button>
+      </div>
+      <p id="log-import-summary" style="margin:0 0 8px;color:var(--text-dim)"></p>
+      <div id="log-import-body"></div>
+      <div class="form-actions" style="justify-content:flex-end;margin-top:12px">
+        <button type="button" class="btn btn-ghost" id="btn-log-cancel">Cancel</button>
+        <button type="button" class="btn btn-gold" id="btn-log-confirm">Import selected</button>
       </div>
     </div>
   </div>
@@ -1141,8 +1436,13 @@
   var WUBRG = ["W", "U", "B", "R", "G"];
   var TRADITIONAL_EVENTS = { "Traditional Draft": true, "Traditional Sealed": true };
 
+  var MULLIGANS = ["7", "6", "5", "4-"];
+  var ENTRY_CURRENCIES = ["Gems", "Gold", "Token"];
+  var SEASON_PRESETS = ["Pre-Rotation", "Post-Rotation (Feb 2027)"];
+
   var matches = [];
   var runs = [];
+  var deckProfiles = [];
   var prefs = {
     myDeck: "",
     rankColor: "Gold",
@@ -1155,9 +1455,15 @@
     lastEventType: "Premier Draft",
     lastSet: "",
     lastMyColors: "",
-    lastArchetype: ""
+    lastArchetype: "",
+    lastSeason: "",
+    lastBackupAt: "",
+    matchesSinceBackup: 0,
+    backupNudgeDismissedAt: 0
   };
   var activeCategory = "Constructed";
+  var matchupFilter = { myDeck: "", oppDeck: "" };
+  var matrixShowAllOpps = false;
   var form = {
     matchType: "Bo1",
     rankColor: "Gold",
@@ -1166,7 +1472,8 @@
     gamesLost: null,
     result: "",
     resultManual: false,
-    playDraw: ""
+    playDraw: "",
+    mulligan: ""
   };
   var editingId = null;
   var sortState = { key: "date", dir: "desc" };
@@ -1188,6 +1495,41 @@
 
   function runUid() {
     return "r_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+  }
+
+  function deckUid() {
+    return "d_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+  }
+
+  function currentMonthISO() {
+    return todayISO().slice(0, 7);
+  }
+
+  function nextMonthISO() {
+    var d = new Date();
+    var ny = d.getFullYear(), nm = d.getMonth() + 2;
+    if (nm > 12) { ny += 1; nm = 1; }
+    return ny + "-" + String(nm).padStart(2, "0");
+  }
+
+  function formatMulligan(mull) {
+    if (mull === "7") return "Kept 7";
+    if (mull === "6") return "Mull to 6";
+    if (mull === "5") return "Mull to 5";
+    if (mull === "4-") return "Mull to 4-";
+    return "";
+  }
+
+  function runNetGems(r) {
+    var spent = (r.entryCurrency === "Gems" && r.entryCost !== "") ? Number(r.entryCost)
+      : (r.entryCurrency !== "Gold" && r.entryCurrency !== "Token" && r.entryGems !== "" ? Number(r.entryGems) : 0);
+    var won = r.rewardGems !== "" ? Number(r.rewardGems) : 0;
+    var hasGemData = (r.entryCurrency === "Gems" && r.entryCost !== "") || r.rewardGems !== "";
+    return { spent: spent, won: won, net: won - spent, hasGemData: hasGemData };
+  }
+
+  function formatSigned(n) {
+    return (n > 0 ? "+" : "") + n.toLocaleString();
   }
 
   function matchCategory(m) {
@@ -1240,8 +1582,19 @@
     }
   }
 
+  var storageWarned = false;
   function saveJSON(key, value) {
-    localStorage.setItem(key, JSON.stringify(value));
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+      storageWarned = false;
+      return true;
+    } catch (e) {
+      if (!storageWarned) {
+        storageWarned = true;
+        if (typeof toast === "function") toast("Storage full or blocked — export JSON to keep your data.");
+      }
+      return false;
+    }
   }
 
   function loadState() {
@@ -1252,6 +1605,8 @@
     matches = matches.map(normalizeMatch).filter(Boolean);
     if (data && Array.isArray(data.runs)) runs = data.runs.map(normalizeRun).filter(Boolean);
     else runs = [];
+    if (data && Array.isArray(data.deckProfiles)) deckProfiles = data.deckProfiles.map(normalizeDeckProfile).filter(Boolean);
+    else deckProfiles = [];
     var p = loadJSON(PREFS_KEY, null);
     if (p && typeof p === "object") {
       prefs.myDeck = typeof p.myDeck === "string" ? p.myDeck : "";
@@ -1266,12 +1621,16 @@
       if (typeof p.lastSet === "string") prefs.lastSet = p.lastSet;
       if (typeof p.lastMyColors === "string") prefs.lastMyColors = normalizeColors(p.lastMyColors);
       if (typeof p.lastArchetype === "string") prefs.lastArchetype = p.lastArchetype;
+      if (typeof p.lastSeason === "string") prefs.lastSeason = clampStr(p.lastSeason, 32);
+      if (typeof p.lastBackupAt === "string") prefs.lastBackupAt = p.lastBackupAt;
+      if (Number.isFinite(Number(p.matchesSinceBackup))) prefs.matchesSinceBackup = Math.max(0, Math.floor(Number(p.matchesSinceBackup)));
+      if (Number.isFinite(Number(p.backupNudgeDismissedAt))) prefs.backupNudgeDismissedAt = Math.max(0, Math.floor(Number(p.backupNudgeDismissedAt)));
     }
     activeCategory = prefs.category || "Constructed";
   }
 
   function persist() {
-    saveJSON(STORAGE_KEY, { version: 1, matches: matches, runs: runs });
+    saveJSON(STORAGE_KEY, { version: 1, matches: matches, runs: runs, deckProfiles: deckProfiles });
     saveJSON(PREFS_KEY, prefs);
   }
 
@@ -1299,7 +1658,8 @@
     var result = raw.result === "Win" || raw.result === "Loss" ? raw.result : derivedResult(won, lost);
     if (result !== "Win" && result !== "Loss") return null;
     var rankColor = RANKS.indexOf(raw.rankColor) !== -1 ? raw.rankColor : "Gold";
-    var rankTier = TIERS.indexOf(raw.rankTier) !== -1 ? raw.rankTier : 4;
+    var rawTier = Number(raw.rankTier);
+    var rankTier = TIERS.indexOf(rawTier) !== -1 ? rawTier : 4;
     if (rankColor === "Mythic") rankTier = null;
     var playDraw = raw.playDraw === "Play" || raw.playDraw === "Draw" ? raw.playDraw : "";
     var category = raw.category === "Limited" ? "Limited" : "Constructed";
@@ -1329,6 +1689,9 @@
       gamesLost: lost,
       result: result,
       playDraw: playDraw,
+      mulligan: MULLIGANS.indexOf(String(raw.mulligan || "")) !== -1 ? String(raw.mulligan) : "",
+      season: clampStr(raw.season, 32) || date.slice(0, 7),
+      arenaMatchId: clampStr(raw.arenaMatchId, 80),
       notes: clampStr(raw.notes, 500),
       eventType: eventType,
       setCode: setCode,
@@ -1345,20 +1708,54 @@
     if (!raw || typeof raw !== "object") return null;
     var eventType = EVENT_TYPES.indexOf(raw.eventType) !== -1 ? raw.eventType : "Premier Draft";
     var status = raw.status === "finished" ? "finished" : "open";
+    var entryCurrency = ENTRY_CURRENCIES.indexOf(raw.entryCurrency) !== -1 ? raw.entryCurrency : "Gems";
+    var entryCost = numOrEmpty(raw.entryCost);
+    var legacyGems = numOrEmpty(raw.entryGems);
+    if (entryCost === "" && legacyGems !== "") {
+      entryCost = legacyGems;
+      entryCurrency = "Gems";
+    }
     return {
       id: typeof raw.id === "string" && raw.id ? raw.id : runUid(),
       eventType: eventType,
       setCode: clampStr(raw.setCode, 40),
       myColors: normalizeColors(raw.myColors),
       status: status,
-      entryGems: numOrEmpty(raw.entryGems),
+      entryCost: entryCost,
+      entryCurrency: entryCurrency,
+      entryGems: entryCurrency === "Gems" ? entryCost : "",
       entryPacks: numOrEmpty(raw.entryPacks),
       rewardGems: numOrEmpty(raw.rewardGems),
       rewardPacks: numOrEmpty(raw.rewardPacks),
+      rewardPlayIn: numOrEmpty(raw.rewardPlayIn),
       notes: clampStr(raw.notes, 500),
       createdAt: typeof raw.createdAt === "string" && raw.createdAt ? raw.createdAt : new Date().toISOString(),
       updatedAt: typeof raw.updatedAt === "string" && raw.updatedAt ? raw.updatedAt : (raw.createdAt || new Date().toISOString()),
       finishedAt: status === "finished" ? (typeof raw.finishedAt === "string" && raw.finishedAt ? raw.finishedAt : new Date().toISOString()) : ""
+    };
+  }
+
+  function normalizeDeckProfile(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    var name = clampStr(raw.name, 80);
+    if (!name) return null;
+    var guides = Array.isArray(raw.sideboardGuides) ? raw.sideboardGuides.map(function (g) {
+      if (!g || typeof g !== "object") return null;
+      var matchup = clampStr(g.matchup, 80);
+      if (!matchup) return null;
+      return {
+        matchup: matchup,
+        ins: clampStr(g.ins, 400),
+        outs: clampStr(g.outs, 400),
+        notes: clampStr(g.notes, 400)
+      };
+    }).filter(Boolean) : [];
+    return {
+      id: typeof raw.id === "string" && raw.id ? raw.id : deckUid(),
+      name: name,
+      decklist: clampStr(raw.decklist, 12000),
+      sideboardGuides: guides,
+      updatedAt: typeof raw.updatedAt === "string" && raw.updatedAt ? raw.updatedAt : new Date().toISOString()
     };
   }
 
@@ -1537,8 +1934,9 @@
     }
     var constructed = matches.filter(function (m) { return matchCategory(m) === "Constructed"; });
     var limited = matches.filter(function (m) { return matchCategory(m) === "Limited"; });
-    fill("list-mydecks", uniqueSorted(constructed.map(function (m) { return m.myDeck; })));
+    fill("list-mydecks", uniqueSorted(constructed.map(function (m) { return m.myDeck; }).concat(deckProfiles.map(function (d) { return d.name; }))));
     fill("list-oppdecks", uniqueSorted(constructed.map(function (m) { return m.oppDeck; })));
+    fill("list-seasons", uniqueSorted([currentMonthISO(), nextMonthISO()].concat(SEASON_PRESETS, matches.map(function (m) { return m.season; }))));
     fill("list-sets", uniqueSorted(limited.map(function (m) { return m.setCode; }).concat(runs.map(function (r) { return r.setCode; }))));
     fill("list-archetypes", uniqueSorted(limited.map(function (m) { return m.limitedArchetype; })));
     if ($("f-event") && !$("f-event").options.length) {
@@ -1588,6 +1986,8 @@
     form.result = "";
     form.resultManual = false;
     form.playDraw = "";
+    form.mulligan = "";
+    $("f-season").value = keepSession ? ($("f-season").value || prefs.lastSeason || currentMonthISO()) : (prefs.lastSeason || currentMonthISO());
     $("f-mythic").value = "";
     $("f-mydeck").value = prefs.myDeck || "";
     $("f-oppuser").value = "";
@@ -1601,6 +2001,7 @@
     setSeg($("f-type"), form.matchType);
     setSeg($("f-result"), "");
     setSeg($("f-playdraw"), "");
+    setSeg($("f-mulligan"), "");
     renderRankPills();
     renderScoreButtons();
   }
@@ -1624,6 +2025,8 @@
     form.result = m.result;
     form.resultManual = derivedResult(m.gamesWon, m.gamesLost) !== m.result;
     form.playDraw = m.playDraw || "";
+    form.mulligan = m.mulligan || "";
+    $("f-season").value = m.season || m.date.slice(0, 7);
     $("f-mythic").value = m.mythicMark || "";
     $("f-mydeck").value = m.myDeck;
     $("f-oppuser").value = m.oppUser;
@@ -1637,6 +2040,7 @@
     setSeg($("f-type"), form.matchType);
     setSeg($("f-result"), form.result);
     setSeg($("f-playdraw"), form.playDraw);
+    setSeg($("f-mulligan"), form.mulligan);
     renderRankPills();
     renderScoreButtons();
     applyCategoryView();
@@ -1646,13 +2050,15 @@
   }
 
   function toast(msg) {
+    var wrap = $("toasts");
+    while (wrap.children.length >= 2) wrap.firstElementChild.remove();
     var box = document.createElement("div");
     box.className = "toast";
     box.textContent = msg;
-    $("toasts").appendChild(box);
+    wrap.appendChild(box);
     setTimeout(function () {
       box.remove();
-    }, 2800);
+    }, 2600);
   }
 
   function confirmAction(title, message, okLabel, danger) {
@@ -1706,6 +2112,8 @@
       gamesLost: form.gamesLost,
       result: result,
       playDraw: form.playDraw || "",
+      mulligan: form.mulligan || "",
+      season: $("f-season").value.trim() || date.slice(0, 7),
       notes: $("f-notes").value.trim(),
       eventType: "",
       setCode: "",
@@ -1754,8 +2162,10 @@
       toast("Match updated.");
     } else {
       matches.push(normalizeMatch(Object.assign({}, data, { id: uid(), createdAt: now, updatedAt: now })));
+      prefs.matchesSinceBackup = (prefs.matchesSinceBackup || 0) + 1;
       toast("Match saved.");
     }
+    prefs.lastSeason = data.season || currentMonthISO();
     if (data.category === "Limited") {
       prefs.limitedRankColor = data.rankColor;
       if (data.rankColor !== "Mythic") prefs.limitedRankTier = data.rankTier;
@@ -1790,6 +2200,7 @@
     if (editingId === id) resetForm(true);
     persist();
     renderAll();
+    fillDatalists();
     toast("Match deleted.");
   }
 
@@ -1797,6 +2208,7 @@
     return {
       from: $("flt-from").value,
       to: $("flt-to").value,
+      season: $("flt-season").value,
       deck: $("flt-deck").value,
       rank: $("flt-rank").value,
       type: $("flt-type").value,
@@ -1812,6 +2224,7 @@
     return list.filter(function (m) {
       if (f.from && m.date < f.from) return false;
       if (f.to && m.date > f.to) return false;
+      if (f.season && (m.season || m.date.slice(0, 7)) !== f.season) return false;
       if (f.rank && m.rankColor !== f.rank) return false;
       if (f.type && m.matchType !== f.type) return false;
       if (matchCategory(m) === "Constructed") {
@@ -1999,6 +2412,9 @@
     var byRank = groupStats(list, function (m) { return m.rankColor; });
     var byPD = groupStats(list.filter(function (m) { return m.playDraw; }), function (m) { return "On the " + m.playDraw.toLowerCase(); });
     var unknownPD = list.filter(function (m) { return !m.playDraw; }).length;
+    var byMull = groupStats(list.filter(function (m) { return m.mulligan; }), function (m) { return formatMulligan(m.mulligan); });
+    var mullOrder = { "Kept 7": 0, "Mull to 6": 1, "Mull to 5": 2, "Mull to 4-": 3 };
+    byMull.sort(function (a, b) { return (mullOrder[a.name] || 9) - (mullOrder[b.name] || 9); });
     var byType = groupStats(list, function (m) { return m.matchType; });
 
     var pdNote = unknownPD ? '<p style="margin:0 16px 12px;color:var(--muted);font-size:0.78rem">' + unknownPD + " match" + (unknownPD === 1 ? "" : "es") + " with play/draw unlogged.</p>" : "";
@@ -2009,35 +2425,51 @@
       '<section class="card mini"><div class="card-h"><h2>By rank</h2></div>' + renderTableRows(byRank) + "</section>" +
       '<section class="card mini"><div class="card-h"><h2>Bo1 vs Bo3</h2></div>' + renderTableRows(byType) + "</section>" +
       '<section class="card mini"><div class="card-h"><h2>Play / draw (game 1)</h2></div>' + (byPD.length ? renderTableRows(byPD) : '<p class="empty-hint">Log play or draw on a match to see this split.</p>') + pdNote + "</section>" +
-      '<section class="card mini" style="grid-column:1/-1"><div class="card-h"><h2>Deck vs opponent matchup</h2></div>' + renderMatrix(list) + "</section>";
+      '<section class="card mini"><div class="card-h"><h2>By mulligan (game 1)</h2></div>' + (byMull.length ? renderTableRows(byMull) : '<p class="empty-hint">Tap Kept 7 / 6 / 5 / 4- when logging to track mulligan win rates.</p>') + "</section>" +
+      '<section class="card mini" style="grid-column:1/-1" id="matrix-card"><div class="card-h"><h2>Deck vs opponent matchup matrix</h2><p>Click any cell to filter match history</p></div>' + renderMatrix(list) + "</section>";
   }
 
   function renderMatrix(list) {
-    var decks = uniqueSorted(list.map(function (m) { return m.myDeck || "(unnamed deck)"; }));
-    var opps = uniqueSorted(list.map(function (m) { return m.oppDeck || "(unknown)"; }));
-    if (!decks.length || !opps.length) return '<p class="empty-hint">Matchup data will appear here.</p>';
+    var deckCounts = Object.create(null);
+    var oppCounts = Object.create(null);
     var cells = Object.create(null);
     list.forEach(function (m) {
       var a = m.myDeck || "(unnamed deck)";
       var b = m.oppDeck || "(unknown)";
+      deckCounts[a] = (deckCounts[a] || 0) + 1;
+      oppCounts[b] = (oppCounts[b] || 0) + 1;
       var k = a + "\t" + b;
       if (!cells[k]) cells[k] = { w: 0, l: 0 };
       if (m.result === "Win") cells[k].w += 1;
       else cells[k].l += 1;
     });
+    var decks = Object.keys(deckCounts).sort(function (a, b) {
+      return deckCounts[b] - deckCounts[a] || a.localeCompare(b);
+    });
+    var allOpps = Object.keys(oppCounts).sort(function (a, b) {
+      return oppCounts[b] - oppCounts[a] || a.localeCompare(b);
+    });
+    if (!decks.length || !allOpps.length) return '<p class="empty-hint">Matchup data will appear here.</p>';
+    var limit = 12;
+    var opps = (!matrixShowAllOpps && allOpps.length > limit) ? allOpps.slice(0, limit) : allOpps;
     var head = "<th>My deck</th>" + opps.map(function (o) { return "<th>" + escapeHtml(o) + "</th>"; }).join("");
     var body = decks.map(function (d) {
       var tds = opps.map(function (o) {
         var c = cells[d + "\t" + o];
         if (!c) return "<td>—</td>";
         var n = c.w + c.l;
+        var ratio = c.w / n;
         var rate = pct(c.w, n);
-        var color = c.w / n >= 0.5 ? "var(--win)" : "var(--loss)";
-        return '<td class="cell-wr" style="color:' + color + '">' + rate + "<small>" + c.w + "–" + c.l + "</small></td>";
+        var cls = ratio >= 0.55 ? "cell-good" : (ratio >= 0.45 ? "cell-mid" : "cell-bad");
+        var isAct = matchupFilter.myDeck === d && matchupFilter.oppDeck === o;
+        return '<td class="cell-wr cell-hit ' + cls + (isAct ? " cell-active" : "") + '" data-mdeck="' + escapeHtml(d) + '" data-odeck="' + escapeHtml(o) + '" title="Filter history to ' + escapeHtml(d) + ' vs ' + escapeHtml(o) + '">' + rate + "<small>" + c.w + "–" + c.l + "</small></td>";
       }).join("");
       return "<tr><td>" + escapeHtml(d) + "</td>" + tds + "</tr>";
     }).join("");
-    return '<div class="matrix-wrap"><table class="data matrix"><thead><tr>' + head + "</tr></thead><tbody>" + body + "</tbody></table></div>";
+    var toggleBtn = allOpps.length > limit
+      ? '<div style="padding:0 16px 12px"><button type="button" class="btn btn-ghost" id="btn-matrix-toggle" style="min-height:32px;font-size:0.8rem">' + (matrixShowAllOpps ? "Show top " + limit + " archetypes" : "Show all " + allOpps.length + " archetypes") + "</button></div>"
+      : "";
+    return '<div class="matrix-wrap"><table class="data matrix" id="matchup-matrix"><thead><tr>' + head + "</tr></thead><tbody>" + body + "</tbody></table></div>" + toggleBtn;
   }
 
   function fillFilterOptions() {
@@ -2072,21 +2504,36 @@
       if (c === "Colorless") val = "__C__";
       return '<option value="' + escapeHtml(val) + '">' + escapeHtml(c) + "</option>";
     }).join("");
+    var seasonSel = $("flt-season");
+    var curSeason = seasonSel.value;
+    var seasons = uniqueSorted(matches.map(function (m) { return m.season || m.date.slice(0, 7); }));
+    seasonSel.innerHTML = '<option value="">All seasons</option>' + seasons.map(function (s) {
+      return '<option value="' + escapeHtml(s) + '">' + escapeHtml(s) + "</option>";
+    }).join("");
+    if (seasons.indexOf(curSeason) !== -1) seasonSel.value = curSeason;
     if (EVENT_TYPES.indexOf(curEv) !== -1) evSel.value = curEv;
     if (sets.indexOf(curSet) !== -1) setSel.value = curSet;
     if (curCol && (curCol === "__C__" || colorOpts.indexOf(curCol) !== -1 || colorOpts.indexOf(formatColors(curCol)) !== -1)) colSel.value = curCol;
   }
 
   function histFilter(list) {
+    var out = list;
+    if (matchupFilter.myDeck && matchupFilter.oppDeck) {
+      out = out.filter(function (m) {
+        return (m.myDeck || "(unnamed deck)") === matchupFilter.myDeck &&
+          (m.oppDeck || "(unknown)") === matchupFilter.oppDeck;
+      });
+    }
     var q = $("hist-search").value.trim().toLowerCase();
-    if (!q) return list;
-    return list.filter(function (m) {
+    if (!q) return out;
+    return out.filter(function (m) {
       return (m.oppUser || "").toLowerCase().indexOf(q) !== -1 ||
         (m.oppDeck || "").toLowerCase().indexOf(q) !== -1 ||
         (m.myDeck || "").toLowerCase().indexOf(q) !== -1 ||
         (m.setCode || "").toLowerCase().indexOf(q) !== -1 ||
         (m.eventType || "").toLowerCase().indexOf(q) !== -1 ||
-        (m.myColors || "").toLowerCase().indexOf(q) !== -1;
+        (m.myColors || "").toLowerCase().indexOf(q) !== -1 ||
+        (m.season || "").toLowerCase().indexOf(q) !== -1;
     });
   }
 
@@ -2116,7 +2563,19 @@
     });
   }
 
+  function renderMatchupPill() {
+    var wrap = $("matchup-filter-pill");
+    if (!wrap) return;
+    if (matchupFilter.myDeck && matchupFilter.oppDeck) {
+      wrap.innerHTML = '<span class="matchup-pill">Matchup: ' + escapeHtml(matchupFilter.myDeck) + " vs " + escapeHtml(matchupFilter.oppDeck) +
+        ' <button type="button" id="btn-clear-matchup" aria-label="Clear matchup filter">&times;</button></span>';
+    } else {
+      wrap.innerHTML = "";
+    }
+  }
+
   function renderHistory(list) {
+    renderMatchupPill();
     var shown = sortMatches(histFilter(list));
     $("hist-count").textContent = shown.length ? shown.length + " shown" : "";
     var cols = [];
@@ -2135,7 +2594,8 @@
       { key: "matchType", label: "Type" },
       { key: "score", label: "Tally" },
       { key: "result", label: "Result" },
-      { key: "playDraw", label: "P/D" }
+      { key: "playDraw", label: "P/D" },
+      { key: "mulligan", label: "Mull" }
     );
     var thead = $("hist-table").tHead;
     thead.innerHTML = "<tr>" + cols.map(function (c) {
@@ -2175,6 +2635,7 @@
         '<td data-label="Tally">' + escapeHtml(scoreLabel(m)) + (m.notes ? '<div class="notes-preview" title="' + escapeHtml(m.notes) + '">' + escapeHtml(m.notes) + "</div>" : "") + "</td>" +
         '<td data-label="Result"><span class="tag ' + (m.result === "Win" ? "win" : "loss") + '">' + m.result + "</span></td>" +
         '<td data-label="P/D">' + escapeHtml(m.playDraw || "—") + "</td>" +
+        '<td data-label="Mull">' + escapeHtml(m.mulligan ? (m.mulligan === "7" ? "7" : m.mulligan) : "—") + "</td>" +
         '<td class="actions-td" data-label=""><div class="row-actions">' +
           '<button type="button" class="icon-btn" data-edit="' + escapeHtml(m.id) + '">Edit</button>' +
           '<button type="button" class="icon-btn" data-del="' + escapeHtml(m.id) + '">Delete</button>' +
@@ -2185,8 +2646,130 @@
 
 
   var lookupSelected = null;
+  var lookupSelectedKind = "user"; // "user" or "archetype"
   var lookupHighlight = -1;
   var lookupSuggestOpen = false;
+
+  function activeConstructedDeckName() {
+    var inputVal = $("f-mydeck") ? $("f-mydeck").value.trim() : "";
+    return inputVal || prefs.myDeck || "";
+  }
+
+  function findDeckProfile(name) {
+    var k = String(name || "").trim().toLowerCase();
+    if (!k) return null;
+    for (var i = 0; i < deckProfiles.length; i++) {
+      if (deckProfiles[i].name.toLowerCase() === k) return deckProfiles[i];
+    }
+    return null;
+  }
+
+  function findSideboardGuidesFor(deckName, oppArchetype) {
+    var prof = findDeckProfile(deckName);
+    if (!prof || !prof.sideboardGuides || !prof.sideboardGuides.length) return [];
+    var q = String(oppArchetype || "").trim().toLowerCase();
+    if (!q) return [];
+    return prof.sideboardGuides.filter(function (g) {
+      var m = g.matchup.toLowerCase();
+      return m === q || m.indexOf(q) !== -1 || q.indexOf(m) !== -1;
+    });
+  }
+
+  function uniqueArchetypes() {
+    var seen = Object.create(null);
+    matches.filter(function (m) { return matchCategory(m) === "Constructed"; }).forEach(function (m) {
+      var d = String(m.oppDeck || "").trim();
+      if (!d) return;
+      var k = d.toLowerCase();
+      if (!seen[k]) seen[k] = { name: d, count: 0, kind: "archetype" };
+      seen[k].count += 1;
+    });
+    deckProfiles.forEach(function (dp) {
+      (dp.sideboardGuides || []).forEach(function (g) {
+        var d = String(g.matchup || "").trim();
+        if (!d) return;
+        var k = d.toLowerCase();
+        if (!seen[k]) seen[k] = { name: d, count: 0, kind: "archetype" };
+      });
+    });
+    return Object.keys(seen).map(function (k) { return seen[k]; });
+  }
+
+  function suggestLookupItems(query) {
+    var q = String(query || "").trim().toLowerCase();
+    if (!q) return [];
+    var users = suggestUsernames(query).map(function (u) {
+      return { name: u.name, count: u.count, kind: "user" };
+    });
+    var archs = uniqueArchetypes().filter(function (a) {
+      return a.name.toLowerCase().indexOf(q) !== -1;
+    });
+    archs.sort(function (a, b) {
+      var as = a.name.toLowerCase().indexOf(q) === 0;
+      var bs = b.name.toLowerCase().indexOf(q) === 0;
+      if (as !== bs) return as ? -1 : 1;
+      if (b.count !== a.count) return b.count - a.count;
+      return a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
+    });
+    return users.concat(archs);
+  }
+
+  function renderSideboardCallout(deckName, guides) {
+    if (!guides || !guides.length) return "";
+    return guides.map(function (g) {
+      return '<div class="sb-callout">' +
+        '<div class="sb-callout-h"><strong>Sideboard guide · ' + escapeHtml(deckName) + " vs " + escapeHtml(g.matchup) + "</strong><span>Active deck swaps</span></div>" +
+        '<div class="sb-swap-grid">' +
+          '<div class="sb-box in"><div class="sb-lbl">Bring In</div>' + escapeHtml(g.ins || "—") + "</div>" +
+          '<div class="sb-box out"><div class="sb-lbl">Take Out</div>' + escapeHtml(g.outs || "—") + "</div>" +
+        "</div>" +
+        (g.notes ? '<p class="sb-notes">' + escapeHtml(g.notes) + "</p>" : "") +
+      "</div>";
+    }).join("");
+  }
+
+  function renderArchetypeLookup(archName) {
+    var q = String(archName || "").trim().toLowerCase();
+    var allVs = chrono(matches.filter(function (m) {
+      return matchCategory(m) === "Constructed" && String(m.oppDeck || "").trim().toLowerCase() === q;
+    }));
+    var activeDeck = activeConstructedDeckName();
+    var guides = findSideboardGuidesFor(activeDeck, archName);
+    if (!guides.length) {
+      // Check if any deck profile has a guide for this archetype
+      for (var i = 0; i < deckProfiles.length; i++) {
+        var found = findSideboardGuidesFor(deckProfiles[i].name, archName);
+        if (found.length) {
+          activeDeck = deckProfiles[i].name;
+          guides = found;
+          break;
+        }
+      }
+    }
+    var wins = allVs.filter(function (m) { return m.result === "Win"; }).length;
+    var gw = allVs.reduce(function (s, m) { return s + m.gamesWon; }, 0);
+    var gl = allVs.reduce(function (s, m) { return s + m.gamesLost; }, 0);
+    var activeVs = activeDeck ? allVs.filter(function (m) { return m.myDeck.toLowerCase() === activeDeck.toLowerCase(); }) : [];
+    var actW = activeVs.filter(function (m) { return m.result === "Win"; }).length;
+
+    var rows = allVs.slice().reverse().slice(0, 12).map(function (m) {
+      return "<tr>" +
+        "<td>" + escapeHtml(formatDate(m.date)) + "</td>" +
+        "<td>" + escapeHtml(m.myDeck || "—") + "</td>" +
+        "<td>" + escapeHtml(m.oppUser ? "@" + m.oppUser : "—") + "</td>" +
+        "<td>" + escapeHtml(scoreLabel(m)) + "</td>" +
+        '<td><span class="tag ' + (m.result === "Win" ? "win" : "loss") + '">' + m.result + "</span></td>" +
+        "<td>" + escapeHtml(formatRank(m)) + "</td></tr>";
+    }).join("");
+
+    return '<div class="lookup-profile-h"><strong>' + escapeHtml(archName) + ' <span class="tag cat-c">Archetype</span></strong><span>' + allVs.length + " match" + (allVs.length === 1 ? "" : "es") + " logged</span></div>" +
+      '<div class="lookup-kpis">' +
+        '<div class="lookup-kpi"><div class="k">Overall vs archetype</div><div class="v">' + (allVs.length ? (wins + "–" + (allVs.length - wins)) : "0–0") + '</div><div class="s">' + (allVs.length ? pct(wins, allVs.length) + " · Games " + gw + "–" + gl : "No matches logged yet") + "</div></div>" +
+        '<div class="lookup-kpi"><div class="k">With ' + escapeHtml(activeDeck || "active deck") + '</div><div class="v">' + (activeVs.length ? (actW + "–" + (activeVs.length - actW)) : "—") + '</div><div class="s">' + (activeVs.length ? pct(actW, activeVs.length) + " (" + activeVs.length + " matches)" : "No matches with this deck yet") + "</div></div>" +
+      "</div>" +
+      (guides.length ? renderSideboardCallout(activeDeck, guides) : '<p class="lookup-empty" style="margin-top:8px">No sideboard guide saved for ' + escapeHtml(activeDeck || "your active deck") + ' vs ' + escapeHtml(archName) + '. Open <strong>Decks &amp; Sideboards</strong> to add one.</p>') +
+      (rows ? '<div class="lookup-subh">Recent matches vs ' + escapeHtml(archName) + '</div><div class="lookup-matches"><table class="data"><thead><tr><th>Date</th><th>My deck</th><th>Opponent</th><th>Score</th><th>Result</th><th>Rank</th></tr></thead><tbody>' + rows + "</tbody></table></div>" : "");
+  }
 
   function uniqueUsernames() {
     var seen = Object.create(null);
@@ -2288,9 +2871,13 @@
     $("lookup-q").setAttribute("aria-expanded", "true");
     box.innerHTML = items.map(function (u, i) {
       var sel = i === lookupHighlight ? "true" : "false";
-      return '<li role="option" id="lookup-opt-' + i + '" data-name="' + escapeHtml(u.name) + '" aria-selected="' + sel + '">' +
-        "<span>@" + escapeHtml(u.name) + "</span>" +
-        '<span class="meta">' + u.count + " match" + (u.count === 1 ? "" : "es") + "</span></li>";
+      var prefix = u.kind === "archetype" ? "" : "@";
+      var badge = u.kind === "archetype"
+        ? (u.count ? u.count + " match" + (u.count === 1 ? "" : "es") + " · Archetype" : "Sideboard guide")
+        : (u.count + " match" + (u.count === 1 ? "" : "es"));
+      return '<li role="option" id="lookup-opt-' + i + '" data-name="' + escapeHtml(u.name) + '" data-kind="' + u.kind + '" aria-selected="' + sel + '">' +
+        "<span>" + prefix + escapeHtml(u.name) + "</span>" +
+        '<span class="meta">' + escapeHtml(badge) + "</span></li>";
     }).join("");
   }
 
@@ -2305,13 +2892,18 @@
       return;
     }
     if (!lookupSelected) {
-      if (suggestUsernames(q).length) {
+      if (suggestLookupItems(q).length) {
         panel.hidden = true;
         panel.innerHTML = "";
       } else {
         panel.hidden = false;
-        panel.innerHTML = '<p class="lookup-empty">No matches logged vs this player yet.</p>';
+        panel.innerHTML = '<p class="lookup-empty">No matches logged vs this player or archetype yet.</p>';
       }
+      return;
+    }
+    if (lookupSelectedKind === "archetype") {
+      panel.hidden = false;
+      panel.innerHTML = renderArchetypeLookup(lookupSelected);
       return;
     }
     var prof = opponentProfile(lookupSelected);
@@ -2329,6 +2921,23 @@
             '<td class="num">' + d.count + " time" + (d.count === 1 ? "" : "s") + '</td><td class="num">' + escapeHtml(formatDate(d.lastDate)) + "</td></tr>";
         }).join("") + "</tbody></table></div>"
       : '<p class="lookup-empty">No decks recorded for this player.</p>';
+
+    // Surface active Constructed deck's sideboard guide for any archetype this opponent has played
+    var activeDeck = activeConstructedDeckName();
+    var sbHtml = "";
+    if (activeDeck) {
+      var seenSb = Object.create(null);
+      var matchedGuides = [];
+      prof.decks.forEach(function (d) {
+        if (d.category !== "Constructed") return;
+        findSideboardGuidesFor(activeDeck, d.name).forEach(function (g) {
+          var k = g.matchup.toLowerCase();
+          if (!seenSb[k]) { seenSb[k] = true; matchedGuides.push(g); }
+        });
+      });
+      if (matchedGuides.length) sbHtml = renderSideboardCallout(activeDeck, matchedGuides);
+    }
+
     var rows = prof.matches.map(function (m) {
       var cat = matchCategory(m);
       return "<tr>" +
@@ -2349,6 +2958,7 @@
         '<div class="lookup-kpi"><div class="k">Match record</div><div class="v">' + prof.wins + "–" + prof.losses + '</div><div class="s">' + matchWr + " match win rate</div></div>" +
         '<div class="lookup-kpi"><div class="k">Game record</div><div class="v">' + prof.gw + "–" + prof.gl + '</div><div class="s">' + gameWr + " game win rate</div></div>" +
       "</div>" +
+      sbHtml +
       '<div class="lookup-subh">Decks played against you</div>' + deckTable +
       '<div class="lookup-subh">Past matches</div>' +
       '<div class="lookup-matches"><table class="data"><thead><tr><th>Format</th><th>Date</th><th>My deck</th><th>Their deck</th><th>Score</th><th>Result</th><th>Rank</th></tr></thead><tbody>' +
@@ -2358,32 +2968,32 @@
   function resolveLookupSelection(query, items) {
     var q = String(query || "").trim().toLowerCase();
     if (!q) return null;
-    var exact = items.filter(function (u) { return u.name.toLowerCase() === q; });
-    if (exact.length === 1) return exact[0].name;
-    if (items.length === 1) return items[0].name;
-    if (lookupSelected) {
-      var keep = items.some(function (u) { return u.name.toLowerCase() === lookupSelected.toLowerCase(); });
-      if (keep && lookupSelected.toLowerCase() === q) return lookupSelected;
-    }
+    var exactUser = items.filter(function (u) { return u.kind === "user" && u.name.toLowerCase() === q; });
+    if (exactUser.length === 1) return exactUser[0];
+    var exactAny = items.filter(function (u) { return u.name.toLowerCase() === q; });
+    if (exactAny.length === 1) return exactAny[0];
+    if (items.length === 1) return items[0];
     return null;
   }
 
   function onLookupInput(opts) {
     opts = opts || {};
     var q = $("lookup-q").value;
-    var items = suggestUsernames(q);
+    var items = suggestLookupItems(q);
     if (opts.chooseName) {
       lookupSelected = opts.chooseName;
+      lookupSelectedKind = opts.chooseKind || "user";
       $("lookup-q").value = opts.chooseName;
-      items = suggestUsernames(opts.chooseName);
+      items = suggestLookupItems(opts.chooseName);
       lookupSuggestOpen = false;
     } else if (opts.fromTyping) {
-      lookupSelected = resolveLookupSelection(q, items);
+      var res = resolveLookupSelection(q, items);
+      lookupSelected = res ? res.name : null;
+      lookupSelectedKind = res ? res.kind : "user";
       lookupSuggestOpen = q.trim().length > 0 && items.length > 0 && !opts.hideSuggest;
     }
     if (lookupSelected && items.length) {
-      // snap highlight to selected
-      lookupHighlight = items.findIndex(function (u) { return u.name.toLowerCase() === lookupSelected.toLowerCase(); });
+      lookupHighlight = items.findIndex(function (u) { return u.name.toLowerCase() === lookupSelected.toLowerCase() && u.kind === lookupSelectedKind; });
     } else if (lookupHighlight >= items.length) {
       lookupHighlight = items.length ? 0 : -1;
     }
@@ -2394,6 +3004,7 @@
   function clearLookup() {
     $("lookup-q").value = "";
     lookupSelected = null;
+    lookupSelectedKind = "user";
     closeLookupSuggest();
     renderLookupResults();
     $("lookup-q").focus();
@@ -2406,11 +3017,15 @@
       renderLookupResults();
       return;
     }
-    var items = suggestUsernames(q);
-    if (lookupSelected && !matchesVsName(lookupSelected).length) {
-      lookupSelected = resolveLookupSelection(q, items);
+    var items = suggestLookupItems(q);
+    if (lookupSelected && lookupSelectedKind === "user" && !matchesVsName(lookupSelected).length) {
+      var res = resolveLookupSelection(q, items);
+      lookupSelected = res ? res.name : null;
+      lookupSelectedKind = res ? res.kind : "user";
     } else if (!lookupSelected) {
-      lookupSelected = resolveLookupSelection(q, items);
+      var res2 = resolveLookupSelection(q, items);
+      lookupSelected = res2 ? res2.name : null;
+      lookupSelectedKind = res2 ? res2.kind : "user";
     }
     if (lookupSuggestOpen) renderLookupSuggest(items);
     else closeLookupSuggest();
@@ -2436,18 +3051,38 @@
   }
 
   function readRunCosts(run) {
-    run.entryGems = numOrEmpty($("run-entry-gems").value);
+    run.entryCost = numOrEmpty($("run-entry-cost").value);
+    run.entryCurrency = ENTRY_CURRENCIES.indexOf($("run-entry-currency").value) !== -1 ? $("run-entry-currency").value : "Gems";
+    run.entryGems = run.entryCurrency === "Gems" ? run.entryCost : "";
     run.entryPacks = numOrEmpty($("run-entry-packs").value);
     run.rewardGems = numOrEmpty($("run-reward-gems").value);
     run.rewardPacks = numOrEmpty($("run-reward-packs").value);
+    run.rewardPlayIn = numOrEmpty($("run-reward-playin").value);
     run.updatedAt = new Date().toISOString();
   }
 
   function fillRunCostFields(run) {
-    $("run-entry-gems").value = run && run.entryGems !== "" ? run.entryGems : "";
+    $("run-entry-cost").value = run && run.entryCost !== "" ? run.entryCost : "";
+    $("run-entry-currency").value = run && run.entryCurrency ? run.entryCurrency : "Gems";
     $("run-entry-packs").value = run && run.entryPacks !== "" ? run.entryPacks : "";
     $("run-reward-gems").value = run && run.rewardGems !== "" ? run.rewardGems : "";
     $("run-reward-packs").value = run && run.rewardPacks !== "" ? run.rewardPacks : "";
+    $("run-reward-playin").value = run && run.rewardPlayIn !== "" ? run.rewardPlayIn : "";
+  }
+
+  function renderOpenRunNetBadge(open) {
+    var wrap = $("run-net-wrap");
+    var badge = $("run-net-badge");
+    if (!open) { wrap.classList.add("hidden"); return; }
+    var g = runNetGems(open);
+    var parts = [];
+    if (g.hasGemData) parts.push(formatSigned(g.net) + " gems");
+    if (open.rewardPacks !== "" && Number(open.rewardPacks) > 0) parts.push("+" + open.rewardPacks + " pack" + (Number(open.rewardPacks) === 1 ? "" : "s"));
+    if (open.rewardPlayIn !== "" && Number(open.rewardPlayIn) > 0) parts.push("+" + open.rewardPlayIn + " PIP");
+    if (!parts.length) { wrap.classList.add("hidden"); return; }
+    wrap.classList.remove("hidden");
+    badge.className = "run-net-badge " + (g.hasGemData ? (g.net >= 0 ? "pos" : "neg") : "");
+    badge.textContent = "Net: " + parts.join(" · ");
   }
 
   function renderRunCard() {
@@ -2455,11 +3090,12 @@
     $("run-empty-hint").classList.toggle("hidden", !!open);
     $("run-open-fields").classList.toggle("hidden", !open);
     $("btn-finish-run").classList.toggle("hidden", !open);
-    $("btn-start-run").textContent = open ? "Start new run" : "Start new run";
+    $("btn-start-run").textContent = "Start new run";
     if (!open) {
       $("run-meta").textContent = "No open run — new matches will be ungrouped.";
       $("run-record").textContent = "—";
       fillRunCostFields(null);
+      renderOpenRunNetBadge(null);
       return;
     }
     var rec = recordForRun(open);
@@ -2469,6 +3105,7 @@
       (open.myColors ? " · " + formatColors(open.myColors) : "") +
       " · open";
     fillRunCostFields(open);
+    renderOpenRunNetBadge(open);
   }
 
   function saveOpenRunCosts() {
@@ -2476,6 +3113,8 @@
     if (!open) return;
     readRunCosts(open);
     persist();
+    renderOpenRunNetBadge(open);
+    if (activeCategory === "Limited") renderLimitedBreakdowns(filteredMatches());
   }
 
   async function startRun() {
@@ -2555,7 +3194,7 @@
     var scoredRuns = runs.map(function (r) {
       var rec = recordForRun(r);
       return { run: r, rec: rec };
-    }).filter(function (x) { return x.rec.played > 0 || x.run.status === "open"; });
+    }).filter(function (x) { return x.rec.played > 0 || x.run.status === "open" || x.run.entryCost !== "" || x.run.rewardGems !== "" || x.run.rewardPacks !== ""; });
     var finished = scoredRuns.filter(function (x) { return x.run.status === "finished" && x.rec.played; });
     var poolForAvg = finished.length ? finished : scoredRuns.filter(function (x) { return x.rec.played; });
     var avg = poolForAvg.length
@@ -2564,13 +3203,49 @@
     var avgLabel = avg == null ? "—" : (Math.round(avg * 10) / 10).toFixed(1);
     var avgNote = finished.length ? "Finished runs only" : (poolForAvg.length ? "Includes open runs" : "No runs with matches yet");
 
+    var byMull = groupStats(list.filter(function (m) { return m.mulligan; }), function (m) { return formatMulligan(m.mulligan); });
+    var mullOrder = { "Kept 7": 0, "Mull to 6": 1, "Mull to 5": 2, "Mull to 4-": 3 };
+    byMull.sort(function (a, b) { return (mullOrder[a.name] || 9) - (mullOrder[b.name] || 9); });
+
+    // Aggregate Limited Economy / ROI across runs
+    var totalGemEntry = 0, totalGoldEntry = 0, totalTokens = 0, totalGemsWon = 0, totalPacks = 0, totalPlayIn = 0;
+    scoredRuns.forEach(function (x) {
+      var r = x.run;
+      if (r.entryCost !== "") {
+        if (r.entryCurrency === "Gold") totalGoldEntry += Number(r.entryCost);
+        else if (r.entryCurrency === "Token") totalTokens += Number(r.entryCost);
+        else totalGemEntry += Number(r.entryCost);
+      } else if (r.entryGems !== "") {
+        totalGemEntry += Number(r.entryGems);
+      }
+      if (r.rewardGems !== "") totalGemsWon += Number(r.rewardGems);
+      if (r.rewardPacks !== "") totalPacks += Number(r.rewardPacks);
+      if (r.rewardPlayIn !== "") totalPlayIn += Number(r.rewardPlayIn);
+    });
+    var totalNetGems = totalGemsWon - totalGemEntry;
+    var entrySummary = [];
+    if (totalGemEntry) entrySummary.push(totalGemEntry.toLocaleString() + " gems");
+    if (totalGoldEntry) entrySummary.push(totalGoldEntry.toLocaleString() + " gold");
+    if (totalTokens) entrySummary.push(totalTokens + " token" + (totalTokens === 1 ? "" : "s"));
+
+    var roiCard =
+      '<section class="card mini" style="grid-column:1/-1" id="limited-roi-card"><div class="card-h"><h2>Limited economy &amp; ROI</h2><p>' + scoredRuns.length + " run" + (scoredRuns.length === 1 ? "" : "s") + " tracked</p></div>" +
+      '<div class="roi-grid">' +
+        '<div class="kpi"><div class="k">Avg. wins / run</div><div class="v">' + avgLabel + '</div><div class="s">' + avgNote + "</div></div>" +
+        '<div class="kpi"><div class="k">Entry spent</div><div class="v" style="font-size:1.25rem">' + escapeHtml(entrySummary.join(" · ") || "—") + '</div><div class="s">Across ' + scoredRuns.length + " run" + (scoredRuns.length === 1 ? "" : "s") + "</div></div>" +
+        '<div class="kpi"><div class="k">Gems won</div><div class="v">' + (totalGemsWon ? totalGemsWon.toLocaleString() : "—") + '</div><div class="s">Total gem payouts</div></div>' +
+        '<div class="kpi"><div class="k">Net gems</div><div class="v ' + (totalGemEntry || totalGemsWon ? (totalNetGems >= 0 ? "win" : "loss") : "") + '">' + (totalGemEntry || totalGemsWon ? formatSigned(totalNetGems) : "—") + '</div><div class="s">Gems won minus gem entries</div></div>' +
+        '<div class="kpi"><div class="k">Packs earned</div><div class="v">' + (totalPacks ? "+" + totalPacks : "—") + '</div><div class="s">' + (totalPlayIn ? "+" + totalPlayIn + " Play-In pts" : "Reward packs") + "</div></div>" +
+      "</div></section>";
+
     el.innerHTML =
+      roiCard +
       '<section class="card mini"><div class="card-h"><h2>By event type</h2></div>' + renderTableRows(byEvent) + "</section>" +
       '<section class="card mini"><div class="card-h"><h2>By set</h2></div>' + renderTableRows(bySet) + "</section>" +
       '<section class="card mini"><div class="card-h"><h2>By my color pair</h2></div>' + renderTableRows(byMy) + "</section>" +
       '<section class="card mini"><div class="card-h"><h2>By opponent colors</h2></div>' + renderTableRows(byOpp) + "</section>" +
       '<section class="card mini"><div class="card-h"><h2>Play / draw (game 1)</h2></div>' + (byPD.length ? renderTableRows(byPD) : '<p class="empty-hint">Log play or draw on a match to see this split.</p>') + pdNote + "</section>" +
-      '<section class="card mini"><div class="card-h"><h2>Average wins per run</h2></div><div class="kpis" style="grid-template-columns:1fr"><div class="kpi"><div class="k">Avg. match wins</div><div class="v">' + avgLabel + '</div><div class="s">' + avgNote + "</div></div></div></section>" +
+      '<section class="card mini"><div class="card-h"><h2>By mulligan (game 1)</h2></div>' + (byMull.length ? renderTableRows(byMull) : '<p class="empty-hint">Tap Kept 7 / 6 / 5 / 4- when logging to track mulligan win rates.</p>') + "</section>" +
       '<section class="card mini" style="grid-column:1/-1"><div class="card-h"><h2>My colors vs opponent colors</h2></div>' + renderColorMatrix(list) + "</section>";
 
     renderRunHistory(panel, scoredRuns);
@@ -2615,18 +3290,28 @@
     }).map(function (x) {
       var r = x.run, rec = x.rec;
       var entry = [];
-      if (r.entryGems !== "") entry.push(r.entryGems + " gems");
-      if (r.entryPacks !== "") entry.push(r.entryPacks + " packs");
+      if (r.entryCost !== "") {
+        var curLbl = r.entryCurrency === "Token" ? (Number(r.entryCost) === 1 ? "token" : "tokens") : (r.entryCurrency || "Gems").toLowerCase();
+        entry.push(Number(r.entryCost).toLocaleString() + " " + curLbl);
+      } else if (r.entryGems !== "") {
+        entry.push(Number(r.entryGems).toLocaleString() + " gems");
+      }
+      if (r.entryPacks !== "" && Number(r.entryPacks) > 0) entry.push(r.entryPacks + " packs");
       var reward = [];
-      if (r.rewardGems !== "") reward.push(r.rewardGems + " gems");
+      if (r.rewardGems !== "") reward.push(Number(r.rewardGems).toLocaleString() + " gems");
       if (r.rewardPacks !== "") reward.push(r.rewardPacks + " packs");
+      if (r.rewardPlayIn !== "" && Number(r.rewardPlayIn) > 0) reward.push(r.rewardPlayIn + " PIP");
+      var g = runNetGems(r);
+      var netCell = g.hasGemData
+        ? '<span style="font-weight:700;color:' + (g.net >= 0 ? "var(--win)" : "var(--loss)") + '">' + formatSigned(g.net) + " gems</span>"
+        : "—";
       var started = r.createdAt ? formatDate(r.createdAt.slice(0, 10)) : "—";
       return "<tr><td>" + escapeHtml(started) + "</td><td>" + escapeHtml(r.eventType) + "</td><td>" + escapeHtml(r.setCode || "—") + "</td><td>" +
         escapeHtml(formatColors(r.myColors)) + '</td><td class="num"><strong>' + rec.wins + "–" + rec.losses + "</strong></td><td>" +
         (r.status === "open" ? '<span class="tag cat-l">Open</span>' : '<span class="tag">Finished</span>') + "</td><td>" +
-        escapeHtml(entry.join(", ") || "—") + "</td><td>" + escapeHtml(reward.join(", ") || "—") + "</td></tr>";
+        escapeHtml(entry.join(", ") || "—") + "</td><td>" + escapeHtml(reward.join(", ") || "—") + '</td><td class="num">' + netCell + "</td></tr>";
     }).join("");
-    panel.innerHTML = '<section class="card"><div class="card-h"><h2>Run history</h2><p>' + scored.length + " run" + (scored.length === 1 ? "" : "s") + '</p></div><div class="hist-table-wrap"><table class="data"><thead><tr><th>Started</th><th>Event</th><th>Set</th><th>Colors</th><th class="num">Record</th><th>Status</th><th>Entry</th><th>Rewards</th></tr></thead><tbody>' + rows + "</tbody></table></div></section>";
+    panel.innerHTML = '<section class="card"><div class="card-h"><h2>Run history</h2><p>' + scored.length + " run" + (scored.length === 1 ? "" : "s") + '</p></div><div class="hist-table-wrap"><table class="data"><thead><tr><th>Started</th><th>Event</th><th>Set</th><th>Colors</th><th class="num">Record</th><th>Status</th><th>Entry</th><th>Rewards</th><th class="num">Net gems</th></tr></thead><tbody>' + rows + "</tbody></table></div></section>";
   }
 
   function renderAllOverview() {
@@ -2681,6 +3366,7 @@
     }
     if (editingId && cat === "All") resetForm(true);
     var switching = activeCategory !== cat;
+    if (switching) matchupFilter = { myDeck: "", oppDeck: "" };
     activeCategory = cat;
     prefs.category = cat;
     persist();
@@ -2718,12 +3404,14 @@
       renderHistory(list);
     }
     refreshLookup();
+    renderBackupNudge();
   }
 
 
 
   function csvEscape(v) {
     var s = String(v == null ? "" : v);
+    if (/^[=+@\t\r]/.test(s) || (/^-/.test(s) && !/^-\d+(\.\d+)?$/.test(s))) s = "'" + s;
     if (/[",\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
     return s;
   }
@@ -2741,24 +3429,38 @@
   }
 
   function exportJSON() {
+    var now = new Date().toISOString();
     var payload = {
       version: 1,
-      exportedAt: new Date().toISOString(),
+      exportedAt: now,
       matches: matches,
-      runs: runs
+      runs: runs,
+      deckProfiles: deckProfiles
     };
     download("mtg-arena-tracker.json", JSON.stringify(payload, null, 2), "application/json");
-    var extra = runs.length ? " and " + runs.length + " run" + (runs.length === 1 ? "" : "s") : "";
-    toast("Exported " + matches.length + " match" + (matches.length === 1 ? "" : "es") + extra + " as JSON.");
+    prefs.lastBackupAt = now;
+    prefs.matchesSinceBackup = 0;
+    prefs.backupNudgeDismissedAt = 0;
+    persist();
+    renderBackupNudge();
+    var parts = [matches.length + " match" + (matches.length === 1 ? "" : "es")];
+    if (runs.length) parts.push(runs.length + " run" + (runs.length === 1 ? "" : "s"));
+    if (deckProfiles.length) parts.push(deckProfiles.length + " deck profile" + (deckProfiles.length === 1 ? "" : "s"));
+    toast("Exported " + parts.join(", ") + " as JSON.");
   }
 
   function exportCSV() {
-    var headers = ["Category", "Date", "Rank", "Mythic", "My Deck", "Opponent Deck", "Opponent", "Type", "Games Won", "Games Lost", "Score", "Result", "Play/Draw", "Event Type", "Set", "My Colors", "Opponent Colors", "Archetype", "Run Id", "Notes", "Id"];
+    var runMap = Object.create(null);
+    runs.forEach(function (r) { runMap[r.id] = r; });
+    var headers = ["Category", "Date", "Season", "Rank", "Mythic", "My Deck", "Opponent Deck", "Opponent", "Type", "Games Won", "Games Lost", "Score", "Result", "Play/Draw", "Mulligan", "Event Type", "Set", "My Colors", "Opponent Colors", "Archetype", "Run Id", "Run Entry", "Run Currency", "Run Reward Gems", "Run Reward Packs", "Run Net Gems", "Notes", "Id"];
     var lines = [headers.join(",")];
     chrono(matches).forEach(function (m) {
+      var r = m.runId ? runMap[m.runId] : null;
+      var g = r ? runNetGems(r) : null;
       lines.push([
         matchCategory(m),
         m.date,
+        m.season || m.date.slice(0, 7),
         formatRank(m),
         m.mythicMark || "",
         m.myDeck,
@@ -2770,12 +3472,18 @@
         scoreLabel(m),
         m.result,
         m.playDraw,
+        m.mulligan || "",
         m.eventType || "",
         m.setCode || "",
         m.myColors || "",
         m.oppColors || "",
         m.limitedArchetype || "",
         m.runId || "",
+        r && r.entryCost !== "" ? r.entryCost : "",
+        r && r.entryCost !== "" ? r.entryCurrency : "",
+        r && r.rewardGems !== "" ? r.rewardGems : "",
+        r && r.rewardPacks !== "" ? r.rewardPacks : "",
+        g && g.hasGemData ? g.net : "",
         m.notes,
         m.id
       ].map(csvEscape).join(","));
@@ -2831,10 +3539,32 @@
         runsAdded += 1;
       }
     });
+    var decksIn = parsed && !Array.isArray(parsed) && Array.isArray(parsed.deckProfiles) ? parsed.deckProfiles : [];
+    var byDeckName = Object.create(null);
+    deckProfiles.forEach(function (d, idx) { byDeckName[d.name.toLowerCase()] = idx; });
+    var decksAdded = 0, decksUpdated = 0;
+    decksIn.forEach(function (raw) {
+      var n = normalizeDeckProfile(raw);
+      if (!n) return;
+      var k = n.name.toLowerCase();
+      if (byDeckName[k] != null) {
+        n.id = deckProfiles[byDeckName[k]].id;
+        deckProfiles[byDeckName[k]] = n;
+        decksUpdated += 1;
+      } else {
+        deckProfiles.push(n);
+        byDeckName[k] = deckProfiles.length - 1;
+        decksAdded += 1;
+      }
+    });
     persist();
     renderAll();
     fillDatalists();
-    return { added: added, updated: updated, skipped: skipped, runsAdded: runsAdded, runsUpdated: runsUpdated, runsSkipped: runsSkipped };
+    return {
+      added: added, updated: updated, skipped: skipped,
+      runsAdded: runsAdded, runsUpdated: runsUpdated, runsSkipped: runsSkipped,
+      decksAdded: decksAdded, decksUpdated: decksUpdated
+    };
   }
 
   function onImportFile(e) {
@@ -2857,6 +3587,444 @@
     reader.readAsText(file);
   }
 
+
+  // --- Local Backup Nudge ---
+  function renderBackupNudge() {
+    var nudge = $("backup-nudge");
+    var txt = $("backup-nudge-text");
+    var foot = $("foot-backup-status");
+    if (foot) {
+      foot.textContent = prefs.lastBackupAt ? ("Last JSON backup: " + formatDate(prefs.lastBackupAt.slice(0, 10)) + ".") : "";
+    }
+    if (!nudge) return;
+    var count = prefs.matchesSinceBackup || 0;
+    var threshold = Math.max(10, prefs.backupNudgeDismissedAt || 0);
+    if (count >= threshold) {
+      txt.textContent = "You’ve logged " + count + " new match" + (count === 1 ? "" : "es") + " since your last JSON backup.";
+      nudge.classList.remove("hidden");
+    } else {
+      nudge.classList.add("hidden");
+    }
+  }
+
+  function dismissBackupNudge() {
+    prefs.backupNudgeDismissedAt = (prefs.matchesSinceBackup || 0) + 10;
+    persist();
+    renderBackupNudge();
+  }
+
+  // --- Decks & Sideboard Guides Manager ---
+  var editingDeckName = null;
+
+  function allConstructedDeckNames() {
+    var constructed = matches.filter(function (m) { return matchCategory(m) === "Constructed"; });
+    return uniqueSorted(
+      constructed.map(function (m) { return m.myDeck; })
+        .concat(deckProfiles.map(function (d) { return d.name; }))
+    );
+  }
+
+  function openDecksModal(initialDeckName) {
+    $("decks-overlay").classList.add("on");
+    var names = allConstructedDeckNames();
+    var target = initialDeckName || activeConstructedDeckName() || (names[0] || "");
+    if (target) selectDeckInModal(target);
+    else {
+      editingDeckName = null;
+      renderDeckListInModal();
+      $("deck-editor").classList.add("hidden");
+      $("deck-editor-empty").classList.remove("hidden");
+    }
+  }
+
+  function closeDecksModal() {
+    $("decks-overlay").classList.remove("on");
+  }
+
+  function renderDeckListInModal() {
+    var listEl = $("deck-list");
+    var names = allConstructedDeckNames();
+    if (!names.length) {
+      listEl.innerHTML = '<p class="run-meta" style="margin:4px 0">No Constructed decks yet. Add one above.</p>';
+      return;
+    }
+    listEl.innerHTML = names.map(function (name) {
+      var prof = findDeckProfile(name);
+      var sel = editingDeckName && editingDeckName.toLowerCase() === name.toLowerCase();
+      var sbCount = prof && prof.sideboardGuides ? prof.sideboardGuides.length : 0;
+      var badge = prof ? (sbCount ? sbCount + " SB" : (prof.decklist ? "List" : "Saved")) : "No list";
+      return '<button type="button" class="deck-item" data-deck-pick="' + escapeHtml(name) + '" aria-pressed="' + (sel ? "true" : "false") + '">' +
+        "<span>" + escapeHtml(name) + '</span><span class="badge">' + badge + "</span></button>";
+    }).join("");
+  }
+
+  function renderSbRowHtml(g) {
+    return '<div class="sb-row">' +
+      '<div class="field"><label>Opponent archetype</label><input type="text" class="sb-matchup" list="list-oppdecks" maxlength="80" value="' + escapeHtml(g.matchup || "") + '" placeholder="e.g. Azorius Control" /></div>' +
+      '<div class="field"><label>Bring In</label><input type="text" class="sb-ins" maxlength="400" value="' + escapeHtml(g.ins || "") + '" placeholder="e.g. +3 Magebane Lizard" /></div>' +
+      '<div class="field"><label>Take Out</label><input type="text" class="sb-outs" maxlength="400" value="' + escapeHtml(g.outs || "") + '" placeholder="e.g. -2 Lightning Strike" /></div>' +
+      '<button type="button" class="icon-btn sb-remove" title="Remove matchup" style="margin-top:20px">&times;</button>' +
+      '<div class="field sb-row-notes"><label>Notes (optional)</label><input type="text" class="sb-notes-in" maxlength="400" value="' + escapeHtml(g.notes || "") + '" placeholder="Mulligan or play/draw notes…" /></div>' +
+    "</div>";
+  }
+
+  function selectDeckInModal(name) {
+    editingDeckName = String(name || "").trim();
+    renderDeckListInModal();
+    $("deck-editor-empty").classList.add("hidden");
+    $("deck-editor").classList.remove("hidden");
+    var prof = findDeckProfile(editingDeckName);
+    $("deck-edit-name").value = prof ? prof.name : editingDeckName;
+    $("deck-edit-list").value = prof ? prof.decklist : "";
+    var guides = prof && prof.sideboardGuides && prof.sideboardGuides.length ? prof.sideboardGuides : [];
+    $("sb-list").innerHTML = guides.length ? guides.map(renderSbRowHtml).join("") : '<p class="run-meta" style="margin:0">No matchup guides yet. Click "+ Add matchup" to add sideboard swaps.</p>';
+    $("btn-deck-delete").classList.toggle("hidden", !prof);
+  }
+
+  function addSbRowInModal() {
+    var list = $("sb-list");
+    if (list.querySelector("p.run-meta")) list.innerHTML = "";
+    list.insertAdjacentHTML("beforeend", renderSbRowHtml({ matchup: "", ins: "", outs: "", notes: "" }));
+    var inputs = list.querySelectorAll(".sb-matchup");
+    if (inputs.length) inputs[inputs.length - 1].focus();
+  }
+
+  function saveDeckProfileFromModal() {
+    var name = $("deck-edit-name").value.trim();
+    if (!name) { toast("Enter a deck name."); return; }
+    var decklist = $("deck-edit-list").value.trim();
+    var guides = [];
+    Array.prototype.forEach.call($("sb-list").querySelectorAll(".sb-row"), function (row) {
+      var matchup = row.querySelector(".sb-matchup").value.trim();
+      var ins = row.querySelector(".sb-ins").value.trim();
+      var outs = row.querySelector(".sb-outs").value.trim();
+      var notes = row.querySelector(".sb-notes-in").value.trim();
+      if (matchup && (ins || outs || notes)) {
+        guides.push({ matchup: matchup, ins: ins, outs: outs, notes: notes });
+      }
+    });
+    var existingIdx = deckProfiles.findIndex(function (d) {
+      return d.name.toLowerCase() === (editingDeckName || name).toLowerCase() || d.name.toLowerCase() === name.toLowerCase();
+    });
+    var prof = normalizeDeckProfile({
+      id: existingIdx !== -1 ? deckProfiles[existingIdx].id : deckUid(),
+      name: name,
+      decklist: decklist,
+      sideboardGuides: guides,
+      updatedAt: new Date().toISOString()
+    });
+    if (existingIdx !== -1) deckProfiles[existingIdx] = prof;
+    else deckProfiles.push(prof);
+    editingDeckName = prof.name;
+    persist();
+    renderAll();
+    renderDeckListInModal();
+    $("btn-deck-delete").classList.remove("hidden");
+    toast("Deck profile saved.");
+  }
+
+  function deleteDeckProfileFromModal() {
+    if (!editingDeckName) return;
+    var k = editingDeckName.toLowerCase();
+    deckProfiles = deckProfiles.filter(function (d) { return d.name.toLowerCase() !== k; });
+    persist();
+    renderAll();
+    editingDeckName = null;
+    renderDeckListInModal();
+    $("deck-editor").classList.add("hidden");
+    $("deck-editor-empty").classList.remove("hidden");
+    toast("Deck profile deleted.");
+  }
+
+  // --- MTG Arena Player.log Importer ---
+  var pendingLogImports = [];
+
+  function extractJsonObjects(line) {
+    var objs = [];
+    var idx = line.indexOf("{");
+    while (idx !== -1) {
+      var depth = 0, inStr = false, esc = false, end = -1;
+      for (var i = idx; i < line.length; i++) {
+        var ch = line[i];
+        if (inStr) {
+          if (esc) esc = false;
+          else if (ch === "\\") esc = true;
+          else if (ch === "\"") inStr = false;
+        } else {
+          if (ch === "\"") inStr = true;
+          else if (ch === "{") depth += 1;
+          else if (ch === "}") {
+            depth -= 1;
+            if (depth === 0) { end = i; break; }
+          }
+        }
+      }
+      if (end === -1) break;
+      var raw = line.slice(idx, end + 1);
+      try { objs.push(JSON.parse(raw)); } catch (e) {}
+      idx = line.indexOf("{", end + 1);
+    }
+    return objs;
+  }
+
+  function parseLogDate(line) {
+    var iso = line.match(/(\d{4}-\d{2}-\d{2})/);
+    if (iso) return iso[1];
+    var us = line.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+    if (us) {
+      return us[3] + "-" + String(us[1]).padStart(2, "0") + "-" + String(us[2]).padStart(2, "0");
+    }
+    return "";
+  }
+
+  function classifyArenaEvent(eventId) {
+    var id = String(eventId || "");
+    var low = id.toLowerCase();
+    var isBo3 = low.indexOf("traditional") !== -1 || low.indexOf("trad") !== -1 || low.indexOf("bo3") !== -1;
+    var isLimited = low.indexOf("draft") !== -1 || low.indexOf("sealed") !== -1 || low.indexOf("cube") !== -1;
+    var eventType = "";
+    var setCode = "";
+    if (isLimited) {
+      if (low.indexOf("premier") !== -1) eventType = "Premier Draft";
+      else if (low.indexOf("quick") !== -1) eventType = "Quick Draft";
+      else if (low.indexOf("traddraft") !== -1 || (low.indexOf("traditional") !== -1 && low.indexOf("draft") !== -1)) eventType = "Traditional Draft";
+      else if (low.indexOf("tradsealed") !== -1 || (low.indexOf("traditional") !== -1 && low.indexOf("sealed") !== -1)) eventType = "Traditional Sealed";
+      else if (low.indexOf("sealed") !== -1) eventType = "Sealed";
+      else eventType = "Arena Direct/Other";
+      var mSet = id.match(/_([A-Z0-9]{3})(?:_|$)/);
+      if (mSet) setCode = mSet[1];
+    }
+    return {
+      category: isLimited ? "Limited" : "Constructed",
+      matchType: isBo3 ? "Bo3" : "Bo1",
+      eventType: eventType,
+      setCode: setCode
+    };
+  }
+
+  function isDuplicateImportedMatch(cand) {
+    return matches.some(function (m) {
+      if (cand.arenaMatchId && m.arenaMatchId && cand.arenaMatchId === m.arenaMatchId) return true;
+      return m.date === cand.date &&
+        m.matchType === cand.matchType &&
+        m.gamesWon === cand.gamesWon &&
+        m.gamesLost === cand.gamesLost &&
+        (m.oppUser || "").toLowerCase() === (cand.oppUser || "").toLowerCase() &&
+        (m.myDeck || "").toLowerCase() === (cand.myDeck || "").toLowerCase();
+    });
+  }
+
+  function parseArenaLog(text) {
+    var lines = String(text || "").split(/\r?\n/);
+    var lastDate = todayISO();
+    var deckByEvent = Object.create(null);
+    var localUserIds = Object.create(null);
+    var playDrawByMatch = Object.create(null);
+    var foundByMatchId = Object.create(null);
+    var orderedIds = [];
+
+    lines.forEach(function (line) {
+      var d = parseLogDate(line);
+      if (d) lastDate = d;
+      if (line.indexOf("{") === -1) return;
+      var objs = extractJsonObjects(line);
+      objs.forEach(function (obj) {
+        if (!obj || typeof obj !== "object") return;
+        // Course / Deck summary mapping
+        var courses = obj.Courses || (obj.payload && obj.payload.Courses);
+        if (Array.isArray(courses)) {
+          courses.forEach(function (c) {
+            if (c && c.InternalEventName && c.CourseDeckSummary && c.CourseDeckSummary.Name) {
+              deckByEvent[c.InternalEventName] = c.CourseDeckSummary.Name;
+            }
+          });
+        }
+        if (obj.InternalEventName && obj.CourseDeckSummary && obj.CourseDeckSummary.Name) {
+          deckByEvent[obj.InternalEventName] = obj.CourseDeckSummary.Name;
+        }
+        if (obj.authenticateResponse && obj.authenticateResponse.clientId) {
+          localUserIds[obj.authenticateResponse.clientId] = true;
+        }
+        // Check GRE turn 1 active player for Play/Draw
+        var gre = obj.greToClientEvent && obj.greToClientEvent.greToClientMessages;
+        if (Array.isArray(gre)) {
+          gre.forEach(function (msg) {
+            var gsm = msg && msg.gameStateMessage;
+            if (gsm && gsm.turnInfo && gsm.turnInfo.turnNumber === 1 && gsm.turnInfo.activePlayer && msg.systemSeatIds && msg.systemSeatIds.length) {
+              var mid = (gsm.gameInfo && gsm.gameInfo.matchID) || obj.matchId || "";
+              if (mid && !playDrawByMatch[mid]) {
+                playDrawByMatch[mid] = gsm.turnInfo.activePlayer === msg.systemSeatIds[0] ? "Play" : "Draw";
+              }
+            }
+          });
+        }
+        // MatchGameRoomStateChangedEvent
+        var roomEvt = obj.matchGameRoomStateChangedEvent || obj.MatchGameRoomStateChangedEvent || (obj.gameRoomInfo ? obj : null);
+        if (!roomEvt || !roomEvt.gameRoomInfo) return;
+        var info = roomEvt.gameRoomInfo;
+        var cfg = info.gameRoomConfig || {};
+        var mid = cfg.matchId || (info.finalMatchResult && info.finalMatchResult.matchId) || "";
+        if (!mid) return;
+        if (!foundByMatchId[mid]) {
+          foundByMatchId[mid] = {
+            matchId: mid,
+            date: lastDate,
+            eventId: cfg.eventId || "",
+            players: [],
+            finalResult: null
+          };
+          orderedIds.push(mid);
+        }
+        var rec = foundByMatchId[mid];
+        if (cfg.eventId) rec.eventId = cfg.eventId;
+        if (Array.isArray(cfg.reservedPlayers) && cfg.reservedPlayers.length) rec.players = cfg.reservedPlayers;
+        if (Array.isArray(info.players) && info.players.length && !rec.players.length) rec.players = info.players;
+        if (info.finalMatchResult && Array.isArray(info.finalMatchResult.resultList) && info.finalMatchResult.resultList.length) {
+          rec.finalResult = info.finalMatchResult;
+          rec.date = lastDate;
+        }
+      });
+    });
+
+    var parsed = [];
+    orderedIds.forEach(function (mid) {
+      var rec = foundByMatchId[mid];
+      if (!rec.finalResult || !rec.finalResult.resultList) return;
+      var players = rec.players || [];
+      var local = players.find(function (pl) {
+        return pl && (localUserIds[pl.userId] || pl.isLocalPlayer || pl.systemSeatId === 1);
+      }) || players[0];
+      var opp = players.find(function (pl) { return pl && pl !== local; }) || null;
+      var localTeam = local ? (local.teamId || local.systemSeatId || 1) : 1;
+      var gameWins = 0, gameLosses = 0, matchWin = null;
+      rec.finalResult.resultList.forEach(function (r) {
+        if (!r) return;
+        if (r.scope === "MatchScope_Game" || r.scope === 1) {
+          if (r.winningTeamId === localTeam) gameWins += 1;
+          else if (r.winningTeamId) gameLosses += 1;
+        } else if (r.scope === "MatchScope_Match" || r.scope === 2) {
+          matchWin = r.winningTeamId === localTeam;
+        }
+      });
+      var meta = classifyArenaEvent(rec.eventId);
+      // Infer Bo3 if >1 game played or score reaches 2
+      if (gameWins >= 2 || gameLosses >= 2 || (gameWins + gameLosses) > 1) meta.matchType = "Bo3";
+      if (gameWins === 0 && gameLosses === 0 && matchWin != null) {
+        gameWins = matchWin ? (meta.matchType === "Bo3" ? 2 : 1) : 0;
+        gameLosses = matchWin ? 0 : (meta.matchType === "Bo3" ? 2 : 1);
+      }
+      if (!isValidScore(meta.matchType, gameWins, gameLosses)) {
+        // Clamp to valid score matching outcome
+        var wonMatch = matchWin != null ? matchWin : gameWins >= gameLosses;
+        if (meta.matchType === "Bo3") {
+          gameWins = wonMatch ? 2 : Math.min(1, gameLosses > gameWins ? gameWins : 0);
+          gameLosses = wonMatch ? Math.min(1, gameLosses) : 2;
+        } else {
+          gameWins = wonMatch ? 1 : 0;
+          gameLosses = wonMatch ? 0 : 1;
+        }
+      }
+      var result = (matchWin != null ? (matchWin ? "Win" : "Loss") : derivedResult(gameWins, gameLosses)) || "Win";
+      var deckName = deckByEvent[rec.eventId] || (meta.category === "Constructed" ? (prefs.myDeck || rec.eventId || "Arena Deck") : "");
+      var cand = normalizeMatch({
+        date: rec.date,
+        season: rec.date.slice(0, 7),
+        category: meta.category,
+        rankColor: meta.category === "Limited" ? prefs.limitedRankColor : prefs.rankColor,
+        rankTier: meta.category === "Limited" ? prefs.limitedRankTier : prefs.rankTier,
+        myDeck: deckName,
+        oppDeck: "",
+        oppUser: opp && opp.playerName ? String(opp.playerName).replace(/#\d+$/, "") : "",
+        matchType: meta.matchType,
+        gamesWon: gameWins,
+        gamesLost: gameLosses,
+        result: result,
+        playDraw: playDrawByMatch[mid] || "",
+        eventType: meta.eventType,
+        setCode: meta.setCode,
+        arenaMatchId: mid,
+        notes: rec.eventId ? ("Imported from Player.log (" + rec.eventId + ")") : "Imported from Player.log"
+      });
+      if (cand) {
+        parsed.push({ match: cand, duplicate: isDuplicateImportedMatch(cand) });
+      }
+    });
+    return parsed;
+  }
+
+  function openLogImportPreview(parsed) {
+    pendingLogImports = parsed;
+    var overlay = $("log-import-overlay");
+    var summary = $("log-import-summary");
+    var body = $("log-import-body");
+    var confirmBtn = $("btn-log-confirm");
+    overlay.classList.add("on");
+    if (!parsed.length) {
+      summary.textContent = "No completed matches were found in that log file.";
+      body.innerHTML = '<div class="empty-hint"><strong>Enable Detailed Logs in MTG Arena</strong>In Arena, go to <em>Options → Account → Detailed Logs (Plugin Support)</em> and make sure it is checked, then play matches and import your <code>Player.log</code> again.</div>';
+      confirmBtn.disabled = true;
+      return;
+    }
+    var newCount = parsed.filter(function (x) { return !x.duplicate; }).length;
+    var dupCount = parsed.length - newCount;
+    summary.textContent = "Found " + parsed.length + " completed match" + (parsed.length === 1 ? "" : "es") +
+      " (" + newCount + " new" + (dupCount ? ", " + dupCount + " already logged" : "") + "). Review below before importing:";
+    confirmBtn.disabled = newCount === 0;
+    var rows = parsed.map(function (item, idx) {
+      var m = item.match;
+      return "<tr>" +
+        '<td><input type="checkbox" class="log-pick" data-idx="' + idx + '"' + (item.duplicate ? "" : " checked") + " /></td>" +
+        "<td>" + escapeHtml(formatDate(m.date)) + "</td>" +
+        '<td><span class="tag ' + (m.category === "Limited" ? "cat-l" : "cat-c") + '">' + m.category + "</span></td>" +
+        "<td>" + escapeHtml(m.myDeck || m.eventType || "—") + "</td>" +
+        "<td>" + escapeHtml(m.oppUser ? "@" + m.oppUser : "—") + "</td>" +
+        "<td>" + escapeHtml(m.matchType + " · " + scoreLabel(m)) + "</td>" +
+        '<td><span class="tag ' + (m.result === "Win" ? "win" : "loss") + '">' + m.result + "</span></td>" +
+        "<td>" + (item.duplicate ? '<span class="tag">Duplicate</span>' : '<span class="tag win">New</span>') + "</td>" +
+      "</tr>";
+    }).join("");
+    body.innerHTML = '<div class="log-preview-table"><table class="data"><thead><tr><th></th><th>Date</th><th>Format</th><th>Deck / Event</th><th>Opponent</th><th>Score</th><th>Result</th><th>Status</th></tr></thead><tbody>' + rows + "</tbody></table></div>";
+  }
+
+  function closeLogImportModal() {
+    $("log-import-overlay").classList.remove("on");
+    pendingLogImports = [];
+  }
+
+  function confirmLogImport() {
+    var checks = $("log-import-body").querySelectorAll("input.log-pick:checked");
+    var added = 0;
+    Array.prototype.forEach.call(checks, function (cb) {
+      var idx = Number(cb.getAttribute("data-idx"));
+      var item = pendingLogImports[idx];
+      if (!item || !item.match) return;
+      matches.push(normalizeMatch(Object.assign({}, item.match, { id: uid() })));
+      added += 1;
+    });
+    if (added) {
+      prefs.matchesSinceBackup = (prefs.matchesSinceBackup || 0) + added;
+      persist();
+      renderAll();
+      toast("Imported " + added + " match" + (added === 1 ? "" : "es") + " from Arena log.");
+    } else {
+      toast("No matches selected to import.");
+    }
+    closeLogImportModal();
+  }
+
+  function onImportLogFile(e) {
+    var file = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var parsed = parseArenaLog(String(reader.result || ""));
+      openLogImportPreview(parsed);
+    };
+    reader.onerror = function () { toast("Could not read that log file."); };
+    reader.readAsText(file);
+  }
+
   function bind() {
     bindSeg($("f-type"), function (val) {
       form.matchType = val;
@@ -2874,6 +4042,9 @@
     bindSeg($("f-playdraw"), function (val) {
       form.playDraw = val;
     });
+    bindSeg($("f-mulligan"), function (val) {
+      form.mulligan = val;
+    });
     $("f-score").addEventListener("click", function (e) {
       var btn = e.target.closest("button");
       if (!btn) return;
@@ -2888,18 +4059,20 @@
     $("btn-export-csv").addEventListener("click", exportCSV);
     $("btn-import").addEventListener("click", function () { $("import-file").click(); });
     $("import-file").addEventListener("change", onImportFile);
-    ["flt-from", "flt-to", "flt-deck", "flt-rank", "flt-type"].forEach(function (id) {
+    ["flt-from", "flt-to", "flt-season", "flt-deck", "flt-rank", "flt-type"].forEach(function (id) {
       $(id).addEventListener("change", renderAll);
     });
     $("btn-clear-filters").addEventListener("click", function () {
       $("flt-from").value = "";
       $("flt-to").value = "";
+      $("flt-season").value = "";
       $("flt-deck").value = "";
       $("flt-rank").value = "";
       $("flt-type").value = "";
       $("flt-event").value = "";
       $("flt-set").value = "";
       $("flt-colors").value = "";
+      matchupFilter = { myDeck: "", oppDeck: "" };
       renderAll();
     });
     $("hist-search").addEventListener("input", function () {
@@ -2941,7 +4114,7 @@
       if ($("lookup-q").value.trim()) onLookupInput({ fromTyping: true });
     });
     $("lookup-q").addEventListener("keydown", function (e) {
-      var items = suggestUsernames($("lookup-q").value);
+      var items = suggestLookupItems($("lookup-q").value);
       if (e.key === "ArrowDown" && items.length) {
         e.preventDefault();
         lookupSuggestOpen = true;
@@ -2955,7 +4128,7 @@
       } else if (e.key === "Enter") {
         if (lookupSuggestOpen && lookupHighlight >= 0 && items[lookupHighlight]) {
           e.preventDefault();
-          onLookupInput({ chooseName: items[lookupHighlight].name });
+          onLookupInput({ chooseName: items[lookupHighlight].name, chooseKind: items[lookupHighlight].kind });
         }
       }
     });
@@ -2963,7 +4136,7 @@
       var li = e.target.closest("li[data-name]");
       if (!li) return;
       e.preventDefault();
-      onLookupInput({ chooseName: li.getAttribute("data-name") });
+      onLookupInput({ chooseName: li.getAttribute("data-name"), chooseKind: li.getAttribute("data-kind") || "user" });
     });
     $("lookup-clear").addEventListener("click", clearLookup);
     document.addEventListener("mousedown", function (e) {
@@ -2993,11 +4166,92 @@
     });
     $("btn-start-run").addEventListener("click", function () { startRun(); });
     $("btn-finish-run").addEventListener("click", function () { finishRunClicked(); });
-    ["run-entry-gems", "run-entry-packs", "run-reward-gems", "run-reward-packs"].forEach(function (id) {
+    ["run-entry-cost", "run-entry-currency", "run-entry-packs", "run-reward-gems", "run-reward-packs", "run-reward-playin"].forEach(function (id) {
       $(id).addEventListener("change", saveOpenRunCosts);
     });
     ["flt-event", "flt-set", "flt-colors"].forEach(function (id) {
       $(id).addEventListener("change", renderAll);
+    });
+    // Matchup matrix click-to-filter & top-N toggle
+    $("breakdowns").addEventListener("click", function (e) {
+      var toggle = e.target.closest("#btn-matrix-toggle");
+      if (toggle) {
+        matrixShowAllOpps = !matrixShowAllOpps;
+        renderBreakdowns(filteredMatches());
+        return;
+      }
+      var cell = e.target.closest("td.cell-hit");
+      if (!cell) return;
+      var md = cell.getAttribute("data-mdeck") || "";
+      var od = cell.getAttribute("data-odeck") || "";
+      if (matchupFilter.myDeck === md && matchupFilter.oppDeck === od) {
+        matchupFilter = { myDeck: "", oppDeck: "" };
+      } else {
+        matchupFilter = { myDeck: md, oppDeck: od };
+      }
+      renderBreakdowns(filteredMatches());
+      renderHistory(filteredMatches());
+      if (matchupFilter.myDeck) $("history-card").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+    $("matchup-filter-pill").addEventListener("click", function (e) {
+      if (!e.target.closest("#btn-clear-matchup")) return;
+      matchupFilter = { myDeck: "", oppDeck: "" };
+      renderBreakdowns(filteredMatches());
+      renderHistory(filteredMatches());
+    });
+    // Backup nudge
+    $("btn-nudge-export").addEventListener("click", exportJSON);
+    $("btn-nudge-dismiss").addEventListener("click", dismissBackupNudge);
+    // Decks & Sideboards modal
+    $("btn-decks").addEventListener("click", function () { openDecksModal(); });
+    $("btn-decks-close").addEventListener("click", closeDecksModal);
+    $("decks-overlay").addEventListener("click", function (e) {
+      if (e.target === $("decks-overlay")) closeDecksModal();
+    });
+    $("btn-deck-add").addEventListener("click", function () {
+      var n = $("deck-new-name").value.trim();
+      if (!n) { toast("Enter a deck name first."); return; }
+      $("deck-new-name").value = "";
+      selectDeckInModal(n);
+    });
+    $("deck-list").addEventListener("click", function (e) {
+      var btn = e.target.closest("button[data-deck-pick]");
+      if (!btn) return;
+      selectDeckInModal(btn.getAttribute("data-deck-pick"));
+    });
+    $("btn-sb-add").addEventListener("click", addSbRowInModal);
+    $("sb-list").addEventListener("click", function (e) {
+      var rem = e.target.closest(".sb-remove");
+      if (!rem) return;
+      rem.closest(".sb-row").remove();
+    });
+    $("btn-deck-save").addEventListener("click", saveDeckProfileFromModal);
+    $("btn-deck-delete").addEventListener("click", deleteDeckProfileFromModal);
+    $("btn-deck-copy").addEventListener("click", function () {
+      var txt = $("deck-edit-list").value;
+      if (!txt) { toast("No decklist to copy."); return; }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(function () { toast("Decklist copied."); }, function () { toast("Copy failed."); });
+      } else {
+        $("deck-edit-list").select();
+        document.execCommand("copy");
+        toast("Decklist copied.");
+      }
+    });
+    // Arena Player.log import
+    $("btn-import-log").addEventListener("click", function () { $("import-log-file").click(); });
+    $("import-log-file").addEventListener("change", onImportLogFile);
+    $("btn-log-close").addEventListener("click", closeLogImportModal);
+    $("btn-log-cancel").addEventListener("click", closeLogImportModal);
+    $("btn-log-confirm").addEventListener("click", confirmLogImport);
+    $("log-import-overlay").addEventListener("click", function (e) {
+      if (e.target === $("log-import-overlay")) closeLogImportModal();
+    });
+    // Escape closes Decks or Log Import modals too
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape") return;
+      if ($("decks-overlay").classList.contains("on")) closeDecksModal();
+      else if ($("log-import-overlay").classList.contains("on")) closeLogImportModal();
     });
   }
 
@@ -3005,6 +4259,16 @@
   window.__mtgTracker = {
     getMatches: function () { return matches.slice(); },
     getRuns: function () { return runs.slice(); },
+    getDeckProfiles: function () { return deckProfiles.slice(); },
+    getBackupState: function () {
+      return {
+        lastBackupAt: prefs.lastBackupAt,
+        matchesSinceBackup: prefs.matchesSinceBackup,
+        nudgeVisible: !$("backup-nudge").classList.contains("hidden")
+      };
+    },
+    parseArenaLog: parseArenaLog,
+    openLogImportPreview: openLogImportPreview,
     importJSONText: importJSONText,
     setCategory: function (cat) { setCategory(cat); },
     getCategory: function () { return activeCategory; },
@@ -3014,6 +4278,10 @@
     resetAll: function () {
       matches = [];
       runs = [];
+      deckProfiles = [];
+      matchupFilter = { myDeck: "", oppDeck: "" };
+      prefs.matchesSinceBackup = 0;
+      prefs.backupNudgeDismissedAt = 0;
       persist();
       resetForm(false);
       clearLookup();
@@ -3025,7 +4293,8 @@
       return {
         query: $("lookup-q").value,
         selected: lookupSelected,
-        suggestions: suggestUsernames($("lookup-q").value).map(function (u) { return u.name; }),
+        selectedKind: lookupSelectedKind,
+        suggestions: suggestLookupItems($("lookup-q").value).map(function (u) { return u.name; }),
         resultsVisible: !$("lookup-results").hidden,
         resultsText: $("lookup-results").innerText
       };
