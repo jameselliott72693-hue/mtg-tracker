@@ -529,6 +529,7 @@
       z-index: 40;
       padding: 20px;
     }
+    #confirm-overlay { z-index: 60; }
     .overlay.on { display: grid; }
     .modal {
       width: min(420px, 100%);
@@ -923,6 +924,12 @@
       max-height: 420px;
       overflow-y: auto;
     }
+    .deck-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 6px;
+      align-items: stretch;
+    }
     .deck-item {
       text-align: left;
       border: 1px solid var(--line);
@@ -936,6 +943,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 6px;
+      min-width: 0;
     }
     .deck-item:hover { border-color: var(--line-strong); color: var(--text); }
     .deck-item[aria-pressed="true"] {
@@ -948,6 +956,29 @@
       color: var(--muted);
       font-weight: 700;
     }
+    .deck-row-del {
+      appearance: none;
+      border: 1px solid rgba(224, 108, 108, 0.45);
+      background: var(--loss-bg);
+      color: #ffb4b4;
+      border-radius: 10px;
+      padding: 6px 8px;
+      min-height: 40px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .deck-row-del:hover { background: rgba(224, 108, 108, 0.28); }
+    .deck-row-del:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .confirm-extra { margin: 0 0 16px; }
+    .confirm-opt {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      color: var(--text-dim);
+      font-size: 0.88rem;
+      line-height: 1.4;
+    }
+    .confirm-opt input { margin-top: 3px; flex-shrink: 0; }
     .sb-row {
       display: grid;
       grid-template-columns: 1fr 1fr 1fr auto;
@@ -1334,6 +1365,7 @@
     <div class="modal">
       <h3 id="confirm-title">Delete this match?</h3>
       <p id="confirm-body"></p>
+      <div id="confirm-extra" class="confirm-extra hidden"></div>
       <div class="form-actions">
         <button type="button" class="btn btn-ghost" id="confirm-cancel">Cancel</button>
         <button type="button" class="btn btn-danger" id="confirm-ok">Delete</button>
@@ -1380,7 +1412,7 @@
               <div class="sb-list" id="sb-list"></div>
             </div>
             <div class="form-actions" style="justify-content:space-between">
-              <button type="button" class="btn btn-danger" id="btn-deck-delete">Delete profile</button>
+              <button type="button" class="btn btn-danger" id="btn-deck-delete">Delete deck</button>
               <button type="button" class="btn btn-gold" id="btn-deck-save">Save deck profile</button>
             </div>
           </div>
@@ -1443,6 +1475,7 @@
   var matches = [];
   var runs = [];
   var deckProfiles = [];
+  var retiredDecks = [];
   var prefs = {
     myDeck: "",
     rankColor: "Gold",
@@ -1479,6 +1512,7 @@
   var sortState = { key: "date", dir: "desc" };
   var pendingDeleteId = null;
   var confirmResolver = null;
+  var confirmReturnExtra = false;
 
   function $(id) { return document.getElementById(id); }
 
@@ -1607,6 +1641,7 @@
     else runs = [];
     if (data && Array.isArray(data.deckProfiles)) deckProfiles = data.deckProfiles.map(normalizeDeckProfile).filter(Boolean);
     else deckProfiles = [];
+    retiredDecks = normalizeRetiredDecks(data && data.retiredDecks);
     var p = loadJSON(PREFS_KEY, null);
     if (p && typeof p === "object") {
       prefs.myDeck = typeof p.myDeck === "string" ? p.myDeck : "";
@@ -1626,11 +1661,12 @@
       if (Number.isFinite(Number(p.matchesSinceBackup))) prefs.matchesSinceBackup = Math.max(0, Math.floor(Number(p.matchesSinceBackup)));
       if (Number.isFinite(Number(p.backupNudgeDismissedAt))) prefs.backupNudgeDismissedAt = Math.max(0, Math.floor(Number(p.backupNudgeDismissedAt)));
     }
+    if (prefs.myDeck && isRetiredDeck(prefs.myDeck)) prefs.myDeck = "";
     activeCategory = prefs.category || "Constructed";
   }
 
   function persist() {
-    saveJSON(STORAGE_KEY, { version: 1, matches: matches, runs: runs, deckProfiles: deckProfiles });
+    saveJSON(STORAGE_KEY, { version: 1, matches: matches, runs: runs, deckProfiles: deckProfiles, retiredDecks: retiredDecks });
     saveJSON(PREFS_KEY, prefs);
   }
 
@@ -1757,6 +1793,59 @@
       sideboardGuides: guides,
       updatedAt: typeof raw.updatedAt === "string" && raw.updatedAt ? raw.updatedAt : new Date().toISOString()
     };
+  }
+
+  function deckKey(name) {
+    return String(name || "").trim().toLowerCase();
+  }
+
+  function normalizeRetiredDecks(raw) {
+    if (!Array.isArray(raw)) return [];
+    return uniqueSorted(raw.map(function (item) {
+      if (typeof item === "string") return clampStr(item, 80);
+      if (item && typeof item === "object") return clampStr(item.name, 80);
+      return "";
+    }));
+  }
+
+  function isRetiredDeck(name) {
+    var k = deckKey(name);
+    if (!k) return false;
+    for (var i = 0; i < retiredDecks.length; i++) {
+      if (deckKey(retiredDecks[i]) === k) return true;
+    }
+    return false;
+  }
+
+  function retireDeckName(name) {
+    var n = clampStr(name, 80);
+    if (!n || isRetiredDeck(n)) return;
+    retiredDecks.push(n);
+    retiredDecks = uniqueSorted(retiredDecks);
+  }
+
+  function unretireDeckName(name) {
+    var k = deckKey(name);
+    if (!k) return false;
+    var before = retiredDecks.length;
+    retiredDecks = retiredDecks.filter(function (d) { return deckKey(d) !== k; });
+    return retiredDecks.length !== before;
+  }
+
+  function constructedMatchesForDeck(name) {
+    var k = deckKey(name);
+    if (!k) return [];
+    return matches.filter(function (m) {
+      return matchCategory(m) === "Constructed" && deckKey(m.myDeck) === k;
+    });
+  }
+
+  function clearDeckSelectionIfMatches(name) {
+    var k = deckKey(name);
+    if (!k) return;
+    if (deckKey(prefs.myDeck) === k) prefs.myDeck = "";
+    var input = $("f-mydeck");
+    if (input && deckKey(input.value) === k) input.value = "";
   }
 
   function formatRank(m) {
@@ -1934,7 +2023,11 @@
     }
     var constructed = matches.filter(function (m) { return matchCategory(m) === "Constructed"; });
     var limited = matches.filter(function (m) { return matchCategory(m) === "Limited"; });
-    fill("list-mydecks", uniqueSorted(constructed.map(function (m) { return m.myDeck; }).concat(deckProfiles.map(function (d) { return d.name; }))));
+    var activeConstructed = constructed.filter(function (m) { return !isRetiredDeck(m.myDeck); });
+    fill("list-mydecks", uniqueSorted(
+      activeConstructed.map(function (m) { return m.myDeck; })
+        .concat(deckProfiles.map(function (d) { return d.name; }).filter(function (n) { return !isRetiredDeck(n); }))
+    ));
     fill("list-oppdecks", uniqueSorted(constructed.map(function (m) { return m.oppDeck; })));
     fill("list-seasons", uniqueSorted([currentMonthISO(), nextMonthISO()].concat(SEASON_PRESETS, matches.map(function (m) { return m.season; }))));
     fill("list-sets", uniqueSorted(limited.map(function (m) { return m.setCode; }).concat(runs.map(function (r) { return r.setCode; }))));
@@ -1958,7 +2051,7 @@
         $(inputId).focus();
       };
     }
-    chips("mydeck-chips", recentUniqueFrom(constructed, "myDeck", 6), "f-mydeck");
+    chips("mydeck-chips", recentUniqueFrom(activeConstructed, "myDeck", 6), "f-mydeck");
     chips("oppdeck-chips", recentUniqueFrom(constructed, "oppDeck", 6), "f-oppdeck");
   }
 
@@ -2061,8 +2154,16 @@
     }, 2600);
   }
 
+  function resetConfirmExtra() {
+    var extra = $("confirm-extra");
+    extra.innerHTML = "";
+    extra.classList.add("hidden");
+    confirmReturnExtra = false;
+  }
+
   function confirmAction(title, message, okLabel, danger) {
     if (confirmResolver) return Promise.resolve(false);
+    resetConfirmExtra();
     $("confirm-title").textContent = title || "Are you sure?";
     $("confirm-body").textContent = message;
     $("confirm-ok").textContent = okLabel || "OK";
@@ -2078,14 +2179,48 @@
     return confirmAction("Delete this match?", message, "Delete", true);
   }
 
+  function confirmDeckDelete(name, matchCount) {
+    if (confirmResolver) return Promise.resolve({ ok: false, deleteMatches: false });
+    var n = matchCount || 0;
+    var message;
+    if (!n) {
+      message = "Delete “" + name + "”? This removes its saved decklist and sideboard guides.";
+    } else {
+      message = "Delete “" + name + "”? Its saved decklist and sideboard guides will be removed, and the deck will be hidden from quick-pick chips, autocomplete, and Decks & Sideboards. Past matches stay in your history and stats.";
+    }
+    resetConfirmExtra();
+    $("confirm-title").textContent = "Delete this deck?";
+    $("confirm-body").textContent = message;
+    $("confirm-ok").textContent = "Delete deck";
+    $("confirm-ok").className = "btn btn-danger";
+    if (n) {
+      var extra = $("confirm-extra");
+      extra.classList.remove("hidden");
+      extra.innerHTML = '<label class="confirm-opt"><input type="checkbox" id="confirm-delete-matches" /> Also delete the ' +
+        n + " logged match" + (n === 1 ? "" : "es") + " for this deck</label>";
+    }
+    confirmReturnExtra = true;
+    $("confirm-overlay").classList.add("on");
+    $("confirm-ok").focus();
+    return new Promise(function (resolve) {
+      confirmResolver = resolve;
+    });
+  }
+
   function closeConfirm(result) {
+    var extraResult = null;
+    if (confirmReturnExtra) {
+      var box = $("confirm-delete-matches");
+      extraResult = { ok: !!result, deleteMatches: !!(result && box && box.checked) };
+    }
     $("confirm-overlay").classList.remove("on");
     $("confirm-title").textContent = "Delete this match?";
     $("confirm-ok").textContent = "Delete";
     $("confirm-ok").className = "btn btn-danger";
+    resetConfirmExtra();
     var r = confirmResolver;
     confirmResolver = null;
-    if (r) r(result);
+    if (r) r(extraResult || result);
   }
 
   function collectForm() {
@@ -2180,6 +2315,7 @@
       if (data.rankColor !== "Mythic") prefs.rankTier = data.rankTier;
       prefs.matchType = data.matchType;
     }
+    if (data.category !== "Limited") unretireDeckName(data.myDeck);
     persist();
     var keepDate = $("f-date").value;
     resetForm(true);
@@ -3435,7 +3571,8 @@
       exportedAt: now,
       matches: matches,
       runs: runs,
-      deckProfiles: deckProfiles
+      deckProfiles: deckProfiles,
+      retiredDecks: retiredDecks
     };
     download("mtg-arena-tracker.json", JSON.stringify(payload, null, 2), "application/json");
     prefs.lastBackupAt = now;
@@ -3446,6 +3583,7 @@
     var parts = [matches.length + " match" + (matches.length === 1 ? "" : "es")];
     if (runs.length) parts.push(runs.length + " run" + (runs.length === 1 ? "" : "s"));
     if (deckProfiles.length) parts.push(deckProfiles.length + " deck profile" + (deckProfiles.length === 1 ? "" : "s"));
+    if (retiredDecks.length) parts.push(retiredDecks.length + " retired deck" + (retiredDecks.length === 1 ? "" : "s"));
     toast("Exported " + parts.join(", ") + " as JSON.");
   }
 
@@ -3556,6 +3694,11 @@
         byDeckName[k] = deckProfiles.length - 1;
         decksAdded += 1;
       }
+      unretireDeckName(n.name);
+    });
+    var retiredIn = parsed && !Array.isArray(parsed) && Array.isArray(parsed.retiredDecks) ? parsed.retiredDecks : [];
+    normalizeRetiredDecks(retiredIn).forEach(function (name) {
+      if (!findDeckProfile(name)) retireDeckName(name);
     });
     persist();
     renderAll();
@@ -3617,10 +3760,10 @@
   var editingDeckName = null;
 
   function allConstructedDeckNames() {
-    var constructed = matches.filter(function (m) { return matchCategory(m) === "Constructed"; });
+    var constructed = matches.filter(function (m) { return matchCategory(m) === "Constructed" && !isRetiredDeck(m.myDeck); });
     return uniqueSorted(
       constructed.map(function (m) { return m.myDeck; })
-        .concat(deckProfiles.map(function (d) { return d.name; }))
+        .concat(deckProfiles.map(function (d) { return d.name; }).filter(function (n) { return !isRetiredDeck(n); }))
     );
   }
 
@@ -3653,8 +3796,11 @@
       var sel = editingDeckName && editingDeckName.toLowerCase() === name.toLowerCase();
       var sbCount = prof && prof.sideboardGuides ? prof.sideboardGuides.length : 0;
       var badge = prof ? (sbCount ? sbCount + " SB" : (prof.decklist ? "List" : "Saved")) : "No list";
-      return '<button type="button" class="deck-item" data-deck-pick="' + escapeHtml(name) + '" aria-pressed="' + (sel ? "true" : "false") + '">' +
-        "<span>" + escapeHtml(name) + '</span><span class="badge">' + badge + "</span></button>";
+      return '<div class="deck-row">' +
+        '<button type="button" class="deck-item" data-deck-pick="' + escapeHtml(name) + '" aria-pressed="' + (sel ? "true" : "false") + '">' +
+        "<span>" + escapeHtml(name) + '</span><span class="badge">' + badge + "</span></button>" +
+        '<button type="button" class="deck-row-del" data-deck-delete="' + escapeHtml(name) + '" aria-label="Delete deck ' + escapeHtml(name) + '">Delete</button>' +
+        "</div>";
     }).join("");
   }
 
@@ -3678,7 +3824,7 @@
     $("deck-edit-list").value = prof ? prof.decklist : "";
     var guides = prof && prof.sideboardGuides && prof.sideboardGuides.length ? prof.sideboardGuides : [];
     $("sb-list").innerHTML = guides.length ? guides.map(renderSbRowHtml).join("") : '<p class="run-meta" style="margin:0">No matchup guides yet. Click "+ Add matchup" to add sideboard swaps.</p>';
-    $("btn-deck-delete").classList.toggle("hidden", !prof);
+    $("btn-deck-delete").classList.remove("hidden");
   }
 
   function addSbRowInModal() {
@@ -3715,6 +3861,8 @@
     });
     if (existingIdx !== -1) deckProfiles[existingIdx] = prof;
     else deckProfiles.push(prof);
+    unretireDeckName(prof.name);
+    if (editingDeckName && deckKey(editingDeckName) !== deckKey(prof.name)) unretireDeckName(editingDeckName);
     editingDeckName = prof.name;
     persist();
     renderAll();
@@ -3723,17 +3871,42 @@
     toast("Deck profile saved.");
   }
 
-  function deleteDeckProfileFromModal() {
-    if (!editingDeckName) return;
-    var k = editingDeckName.toLowerCase();
-    deckProfiles = deckProfiles.filter(function (d) { return d.name.toLowerCase() !== k; });
+  async function deleteDeckFromModal(name) {
+    var deckName = String(name || editingDeckName || "").trim();
+    if (!deckName) return;
+    var k = deckKey(deckName);
+    var matchCount = constructedMatchesForDeck(deckName).length;
+    var choice = await confirmDeckDelete(deckName, matchCount);
+    if (!choice || !choice.ok) return;
+    deckProfiles = deckProfiles.filter(function (d) { return deckKey(d.name) !== k; });
+    if (choice.deleteMatches) {
+      matches = matches.filter(function (m) {
+        return !(matchCategory(m) === "Constructed" && deckKey(m.myDeck) === k);
+      });
+      unretireDeckName(deckName);
+    } else if (matchCount) {
+      retireDeckName(deckName);
+    } else {
+      unretireDeckName(deckName);
+    }
+    clearDeckSelectionIfMatches(deckName);
     persist();
     renderAll();
-    editingDeckName = null;
-    renderDeckListInModal();
-    $("deck-editor").classList.add("hidden");
-    $("deck-editor-empty").classList.remove("hidden");
-    toast("Deck profile deleted.");
+    if (editingDeckName && deckKey(editingDeckName) === k) {
+      editingDeckName = null;
+      renderDeckListInModal();
+      $("deck-editor").classList.add("hidden");
+      $("deck-editor-empty").classList.remove("hidden");
+    } else {
+      renderDeckListInModal();
+    }
+    if (choice.deleteMatches) {
+      toast("Deleted “" + deckName + "” and " + matchCount + " logged match" + (matchCount === 1 ? "" : "es") + ".");
+    } else if (matchCount) {
+      toast("Retired “" + deckName + "”. Past matches stay in history and stats.");
+    } else {
+      toast("Deleted “" + deckName + "”.");
+    }
   }
 
   // --- MTG Arena Player.log Importer ---
@@ -3998,7 +4171,10 @@
       var idx = Number(cb.getAttribute("data-idx"));
       var item = pendingLogImports[idx];
       if (!item || !item.match) return;
-      matches.push(normalizeMatch(Object.assign({}, item.match, { id: uid() })));
+      var imported = normalizeMatch(Object.assign({}, item.match, { id: uid() }));
+      if (!imported) return;
+      matches.push(imported);
+      if (matchCategory(imported) === "Constructed") unretireDeckName(imported.myDeck);
       added += 1;
     });
     if (added) {
@@ -4100,6 +4276,7 @@
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && $("confirm-overlay").classList.contains("on")) {
         closeConfirm(false);
+        e.preventDefault();
         return;
       }
       if (e.key === "Escape" && lookupSuggestOpen) {
@@ -4215,6 +4392,11 @@
       selectDeckInModal(n);
     });
     $("deck-list").addEventListener("click", function (e) {
+      var del = e.target.closest("[data-deck-delete]");
+      if (del) {
+        deleteDeckFromModal(del.getAttribute("data-deck-delete"));
+        return;
+      }
       var btn = e.target.closest("button[data-deck-pick]");
       if (!btn) return;
       selectDeckInModal(btn.getAttribute("data-deck-pick"));
@@ -4226,7 +4408,7 @@
       rem.closest(".sb-row").remove();
     });
     $("btn-deck-save").addEventListener("click", saveDeckProfileFromModal);
-    $("btn-deck-delete").addEventListener("click", deleteDeckProfileFromModal);
+    $("btn-deck-delete").addEventListener("click", function () { deleteDeckFromModal(editingDeckName); });
     $("btn-deck-copy").addEventListener("click", function () {
       var txt = $("deck-edit-list").value;
       if (!txt) { toast("No decklist to copy."); return; }
@@ -4250,6 +4432,7 @@
     // Escape closes Decks or Log Import modals too
     document.addEventListener("keydown", function (e) {
       if (e.key !== "Escape") return;
+      if ($("confirm-overlay").classList.contains("on")) return;
       if ($("decks-overlay").classList.contains("on")) closeDecksModal();
       else if ($("log-import-overlay").classList.contains("on")) closeLogImportModal();
     });
@@ -4260,6 +4443,8 @@
     getMatches: function () { return matches.slice(); },
     getRuns: function () { return runs.slice(); },
     getDeckProfiles: function () { return deckProfiles.slice(); },
+    getRetiredDecks: function () { return retiredDecks.slice(); },
+    getPrefs: function () { return Object.assign({}, prefs); },
     getBackupState: function () {
       return {
         lastBackupAt: prefs.lastBackupAt,
@@ -4279,6 +4464,8 @@
       matches = [];
       runs = [];
       deckProfiles = [];
+      retiredDecks = [];
+      prefs.myDeck = "";
       matchupFilter = { myDeck: "", oppDeck: "" };
       prefs.matchesSinceBackup = 0;
       prefs.backupNudgeDismissedAt = 0;
