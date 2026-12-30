@@ -401,7 +401,7 @@
     @media (max-width: 700px) {
       .breakdowns { grid-template-columns: 1fr; }
     }
-    .mini { padding-bottom: 10px; }
+    .mini { padding-bottom: 10px; min-width: 0; overflow-x: auto; }
     .mini .card-h { padding-bottom: 8px; }
 
     table.data {
@@ -1020,6 +1020,213 @@
 
     #import-log-file { display: none; }
     #import-file { display: none; }
+
+    /* Between-games sideboard + What should I play */
+    .quick-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: -6px 0 16px;
+    }
+    .quick-tools .btn { min-height: 44px; }
+    .sb-fast-modal, .play-advice-modal {
+      width: min(920px, 100%);
+      max-height: calc(100vh - 24px);
+      overflow-y: auto;
+    }
+    .sb-fast-picks, .play-advice-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .play-advice-controls { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    @media (max-width: 720px) {
+      .sb-fast-picks, .play-advice-controls { grid-template-columns: 1fr; }
+    }
+    .sb-fast-search { position: relative; }
+    .sb-fast-suggest {
+      position: absolute;
+      left: 0; right: 0;
+      top: calc(100% + 4px);
+      margin: 0;
+      padding: 4px;
+      list-style: none;
+      background: var(--surface-2);
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      max-height: 220px;
+      overflow-y: auto;
+      z-index: 5;
+    }
+    .sb-fast-suggest li {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 650;
+    }
+    .sb-fast-suggest li:hover,
+    .sb-fast-suggest li[aria-selected="true"] {
+      background: var(--gold-soft);
+    }
+    .sb-fast-suggest .meta { color: var(--muted); font-size: 0.78rem; font-weight: 600; }
+    .guide-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+    .guide-chips .chip { min-height: 36px; }
+    .guide-chips .chip[aria-pressed="true"] {
+      border-color: var(--gold-line);
+      background: var(--gold-soft);
+      color: var(--text);
+    }
+    .sb-fast-plan {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 640px) {
+      .sb-fast-plan { grid-template-columns: 1fr; }
+    }
+    .sb-fast-col {
+      background: var(--bg-2);
+      border: 2px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .sb-fast-col.in { border-color: rgba(93, 202, 142, 0.55); }
+    .sb-fast-col.out { border-color: rgba(224, 108, 108, 0.55); }
+    .sb-fast-col h4 {
+      margin: 0 0 8px;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 800;
+    }
+    .sb-fast-col.in h4 { color: var(--win); }
+    .sb-fast-col.out h4 { color: var(--loss); }
+    .sb-fast-card {
+      display: flex;
+      gap: 12px;
+      align-items: baseline;
+      padding: 8px 0;
+      border-top: 1px solid var(--line);
+      font-size: 1.35rem;
+      font-weight: 750;
+      line-height: 1.25;
+      color: var(--text);
+    }
+    .sb-fast-card:first-of-type { border-top: 0; padding-top: 2px; }
+    .sb-fast-qty {
+      min-width: 2.2ch;
+      font-variant-numeric: tabular-nums;
+      font-size: 1.55rem;
+      font-weight: 800;
+    }
+    .sb-fast-col.in .sb-fast-qty { color: var(--win); }
+    .sb-fast-col.out .sb-fast-qty { color: var(--loss); }
+    .sb-fast-raw {
+      white-space: pre-wrap;
+      font-size: 1.2rem;
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--text);
+    }
+    .sb-fast-totals {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      margin-top: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .sb-fast-warn, .play-banner.warn {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--loss-bg);
+      border: 1px solid rgba(224, 108, 108, 0.45);
+      color: #ffb4b4;
+      font-weight: 650;
+    }
+    .play-banner.warn {
+      margin: 0 0 12px;
+      background: rgba(226, 184, 74, 0.12);
+      border-color: var(--gold-line);
+      color: var(--gold);
+    }
+    .sb-fast-notes {
+      margin: 10px 0 0;
+      color: var(--text-dim);
+      font-size: 0.9rem;
+    }
+    .sb-fast-empty, .play-empty {
+      padding: 18px 8px;
+      text-align: center;
+      color: var(--muted);
+    }
+    .sb-fast-empty strong, .play-empty strong {
+      display: block;
+      font-family: var(--serif);
+      color: var(--text-dim);
+      font-size: 1.15rem;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    .sb-fast-choice {
+      display: grid;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .sb-fast-choice button {
+      text-align: left;
+      min-height: 48px;
+    }
+    .play-explain {
+      color: var(--text-dim);
+      font-size: 0.88rem;
+      margin: 0 0 12px;
+    }
+    .play-banner.info {
+      padding: 8px 10px;
+      border-radius: 10px;
+      margin: 0 0 12px;
+      font-size: 0.88rem;
+      font-weight: 650;
+      background: var(--bg-2);
+      border: 1px solid var(--line);
+      color: var(--text-dim);
+    }
+    .play-row {
+      border: 1px solid var(--line);
+      background: var(--bg-2);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 8px;
+    }
+    .play-row.low { border-style: dashed; }
+    .play-row.lead { border-color: var(--gold-line); box-shadow: 0 0 0 1px var(--gold-soft); }
+    .play-row-h {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: baseline;
+    }
+    .play-row-h strong { font-family: var(--serif); font-size: 1.15rem; }
+    .play-est { font-variant-numeric: tabular-nums; font-weight: 800; font-size: 1.2rem; color: var(--gold); }
+    .play-meta { color: var(--muted); font-size: 0.82rem; margin-top: 4px; }
+    .play-mus { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    @media (max-width: 640px) {
+      .play-mus { grid-template-columns: 1fr; }
+      .sb-fast-card { font-size: 1.22rem; }
+      .sb-fast-qty { font-size: 1.4rem; }
+    }
+    .play-mu { font-size: 0.84rem; color: var(--text-dim); }
+    .play-mu b { color: var(--text); }
+    .tag.lowdata { background: rgba(226, 184, 74, 0.14); color: var(--gold); border-color: transparent; }
+
     .hidden, [hidden] { display: none !important; }
   </style>
 </head>
@@ -1055,6 +1262,11 @@
         <button type="button" class="btn btn-gold" id="btn-nudge-export">Export backup now</button>
         <button type="button" class="btn btn-ghost" id="btn-nudge-dismiss">Dismiss for now</button>
       </div>
+    </div>
+
+    <div class="quick-tools" role="group" aria-label="Match tools">
+      <button type="button" class="btn btn-gold" id="btn-sb-fast-main">Between games · sideboard</button>
+      <button type="button" class="btn" id="btn-play-advice-main">What should I play?</button>
     </div>
 
     <div class="cat-tabs" id="cat-tabs" role="tablist" aria-label="Format category">
@@ -1418,6 +1630,66 @@
           </div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="sb-fast-overlay" role="dialog" aria-modal="true" aria-labelledby="sb-fast-title">
+    <div class="modal modal-wide sb-fast-modal">
+      <div class="modal-head">
+        <h3 id="sb-fast-title">Between games</h3>
+        <button type="button" class="btn btn-ghost" id="btn-sb-fast-close">Close</button>
+      </div>
+      <p class="play-explain">Pick your deck and the opponent’s archetype. Saved guides for this deck are listed first.</p>
+      <div class="sb-fast-picks">
+        <div class="field">
+          <label for="sb-fast-deck">My deck</label>
+          <select id="sb-fast-deck"></select>
+        </div>
+        <div class="field sb-fast-search">
+          <label for="sb-fast-opp">Opponent archetype</label>
+          <input type="search" id="sb-fast-opp" maxlength="80" placeholder="Search or type an archetype…" autocomplete="off" spellcheck="false" aria-autocomplete="list" aria-controls="sb-fast-suggest" aria-expanded="false" />
+          <ul class="sb-fast-suggest" id="sb-fast-suggest" role="listbox" hidden></ul>
+        </div>
+      </div>
+      <div class="guide-chips" id="sb-fast-chips" aria-label="Saved guide matchups"></div>
+      <div id="sb-fast-body"></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="play-advice-overlay" role="dialog" aria-modal="true" aria-labelledby="play-advice-title">
+    <div class="modal modal-wide play-advice-modal">
+      <div class="modal-head">
+        <h3 id="play-advice-title">What should I play?</h3>
+        <button type="button" class="btn btn-ghost" id="btn-play-advice-close">Close</button>
+      </div>
+      <p class="play-explain" id="play-advice-explain">Each deck is scored from your logged results against the opponents you faced recently, weighted by how often those opponents appeared. Small samples are pulled toward 50%, and opponents you have not played count as even, so a 2–0 deck does not automatically beat a 30–20 deck. If the top well-sampled decks are closer than one standard error of their sample sizes, the result is too close to call.</p>
+      <div class="play-advice-controls">
+        <div class="field">
+          <label for="play-window">Recent window</label>
+          <select id="play-window">
+            <option value="matches:10">Last 10 matches</option>
+            <option value="matches:20" selected>Last 20 matches</option>
+            <option value="matches:30">Last 30 matches</option>
+            <option value="matches:50">Last 50 matches</option>
+            <option value="days:7">Last 7 days</option>
+            <option value="days:14">Last 14 days</option>
+            <option value="days:30">Last 30 days</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="play-format">Format</label>
+          <select id="play-format">
+            <option value="Bo1">Best-of-One</option>
+            <option value="Bo3">Best-of-Three</option>
+            <option value="combined">Bo1 + Bo3 (mixed)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="play-season">Season</label>
+          <select id="play-season"><option value="">All seasons</option></select>
+        </div>
+      </div>
+      <div id="play-advice-body"></div>
     </div>
   </div>
 
@@ -4201,6 +4473,630 @@
     reader.readAsText(file);
   }
 
+  // --- Between-games sideboard view ---
+  var sbFastDeck = "";
+  var sbFastQuery = "";
+  var sbFastChosenMatchup = "";
+  var sbFastSuggestOpen = false;
+  var sbFastHighlight = -1;
+
+  function mostRecentlyUsedConstructedDeck() {
+    var list = matches.filter(function (m) {
+      return matchCategory(m) === "Constructed" && m.myDeck && !isRetiredDeck(m.myDeck);
+    }).sort(function (a, b) {
+      if (a.date !== b.date) return b.date.localeCompare(a.date);
+      return (b.createdAt || "").localeCompare(a.createdAt || "");
+    });
+    if (list.length) return list[0].myDeck;
+    if (prefs.myDeck && !isRetiredDeck(prefs.myDeck)) return prefs.myDeck;
+    var names = allConstructedDeckNames();
+    return names[0] || "";
+  }
+
+  function splitGuideEntries(text) {
+    var raw = String(text || "").replace(/\r/g, "");
+    if (!raw.trim()) return [];
+    var parts = [];
+    raw.split("\n").forEach(function (line) {
+      var s = line.trim();
+      if (!s) return;
+      s.split(/\s*;\s*|\s+\/\s+/).forEach(function (chunk) {
+        var buf = "";
+        for (var i = 0; i < chunk.length; i++) {
+          if (chunk[i] === ",") {
+            var rest = chunk.slice(i + 1);
+            if (/^\s*[+\-]?\s*(?:\d|[xX]\s*\d)/.test(rest)) {
+              if (buf.trim()) parts.push(buf.trim());
+              buf = "";
+              continue;
+            }
+          }
+          buf += chunk[i];
+        }
+        if (buf.trim()) parts.push(buf.trim());
+      });
+    });
+    return parts;
+  }
+
+  function parseGuideCard(token) {
+    var t = String(token || "").trim();
+    if (!t) return null;
+    t = t.replace(/^(?:in|out|bring in|take out)\s*[:\-]?\s*/i, "");
+    var signed = t.match(/^([+\-])\s*(?:(\d+)\s*[xX]?|[xX]\s*(\d+))?\s*(.+)$/);
+    var counted = t.match(/^(?:(\d+)\s*[xX]?|[xX]\s*(\d+))\s+(.+)$/);
+    var qty = 1;
+    var name = "";
+    if (signed) {
+      qty = signed[2] ? Number(signed[2]) : (signed[3] ? Number(signed[3]) : 1);
+      name = signed[4];
+    } else if (counted) {
+      qty = counted[1] ? Number(counted[1]) : Number(counted[2]);
+      name = counted[3];
+    } else {
+      return null;
+    }
+    if (!Number.isInteger(qty) || qty < 1 || qty > 15) return null;
+    name = String(name || "").replace(/\s+\([A-Za-z0-9]{2,6}\)\s+\d+\s*$/, "").trim();
+    if (!name || !/[A-Za-z]/.test(name) || name.length > 80) return null;
+    if (/^(in|out|none|n\/a|-|—)$/i.test(name)) return null;
+    return { qty: qty, name: name };
+  }
+
+  function parseSideboardText(text) {
+    var original = String(text == null ? "" : text);
+    if (!original.trim()) return { ok: true, cards: [], total: 0, original: original };
+    var parts = splitGuideEntries(original);
+    if (!parts.length) return { ok: false, cards: [], total: 0, original: original };
+    var cards = [];
+    for (var i = 0; i < parts.length; i++) {
+      var card = parseGuideCard(parts[i]);
+      if (!card) return { ok: false, cards: [], total: 0, original: original };
+      cards.push(card);
+    }
+    return {
+      ok: true,
+      cards: cards,
+      total: cards.reduce(function (s, c) { return s + c.qty; }, 0),
+      original: original
+    };
+  }
+
+  function normArchName(s) {
+    return String(s || "").toLowerCase()
+      .normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/['’]/g, "")
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim().replace(/\s+/g, " ");
+  }
+
+  function compactArchName(s) {
+    return normArchName(s).replace(/\s+/g, "");
+  }
+
+  function namesEqualArch(a, b) {
+    var ca = compactArchName(a);
+    return !!ca && ca === compactArchName(b);
+  }
+
+  function guideAliases(matchup) {
+    var raw = String(matchup || "").trim();
+    if (!raw) return [];
+    var parts = raw.split(/\s+(?:or|and)\s+|\s*[\/|,]\s*|\s+&\s+/i);
+    var seen = Object.create(null);
+    var out = [];
+    [raw].concat(parts).forEach(function (alias) {
+      var n = compactArchName(alias);
+      if (!n || seen[n]) return;
+      seen[n] = true;
+      out.push(String(alias).trim());
+    });
+    return out;
+  }
+
+  function guideCertainMatch(guide, query) {
+    if (!guide || !query) return false;
+    return guideAliases(guide.matchup).some(function (alias) {
+      return namesEqualArch(alias, query);
+    });
+  }
+
+  function guideLooseMatch(guide, query) {
+    var q = compactArchName(query);
+    if (!guide || !q) return false;
+    return guideAliases(guide.matchup).some(function (alias) {
+      var a = compactArchName(alias);
+      if (!a) return false;
+      return a.indexOf(q) !== -1 || q.indexOf(a) !== -1;
+    });
+  }
+
+  function guidesForDeck(deckName) {
+    var prof = findDeckProfile(deckName);
+    return prof && Array.isArray(prof.sideboardGuides) ? prof.sideboardGuides.slice() : [];
+  }
+
+  function resolveSideboardGuides(deckName, query, chosenMatchup) {
+    var guides = guidesForDeck(deckName);
+    var q = String(query || "").trim();
+    if (chosenMatchup) {
+      var chosen = guides.filter(function (g) { return namesEqualArch(g.matchup, chosenMatchup); });
+      if (chosen.length === 1) return { status: "show", guides: chosen, certain: true };
+    }
+    if (!guides.length) return { status: "no-guides", guides: [], certain: false };
+    if (!q) return { status: "need-opp", guides: [], certain: false };
+    var certain = guides.filter(function (g) { return guideCertainMatch(g, q); });
+    if (certain.length === 1) return { status: "show", guides: certain, certain: true };
+    if (certain.length > 1) return { status: "choose", guides: certain, certain: false };
+    var loose = guides.filter(function (g) { return guideLooseMatch(g, q); });
+    if (loose.length) return { status: "choose", guides: loose, certain: false };
+    return { status: "no-guide", guides: [], certain: false };
+  }
+
+  function loggedOppArchetypes() {
+    return uniqueSorted(matches.filter(function (m) {
+      return matchCategory(m) === "Constructed" && m.oppDeck;
+    }).map(function (m) { return m.oppDeck; }));
+  }
+
+  function sbFastOpponentChoices(deckName, query) {
+    var q = compactArchName(query);
+    var guides = guidesForDeck(deckName);
+    var seen = Object.create(null);
+    var out = [];
+    guides.forEach(function (g) {
+      var key = compactArchName(g.matchup);
+      if (!key || seen[key]) return;
+      if (q && key.indexOf(q) === -1 && !guideLooseMatch(g, query) && compactArchName(query).indexOf(key) === -1) return;
+      seen[key] = true;
+      out.push({ name: g.matchup, kind: "guide" });
+    });
+    loggedOppArchetypes().forEach(function (name) {
+      var key = compactArchName(name);
+      if (!key || seen[key]) return;
+      if (q && key.indexOf(q) === -1) return;
+      seen[key] = true;
+      out.push({ name: name, kind: "logged" });
+    });
+    return out;
+  }
+
+  function renderParsedOrRaw(parsed, kind) {
+    if (!parsed.original.trim()) {
+      return '<p class="run-meta" style="margin:0">No cards listed.</p>';
+    }
+    if (!parsed.ok) {
+      return '<div class="sb-fast-raw">' + escapeHtml(parsed.original) + "</div>";
+    }
+    return parsed.cards.map(function (c) {
+      return '<div class="sb-fast-card"><span class="sb-fast-qty">' + (kind === "out" ? "−" : "+") +
+        escapeHtml(String(c.qty)) + "</span><span>" + escapeHtml(c.name) + "</span></div>";
+    }).join("");
+  }
+
+  function closeSbFastSuggest() {
+    sbFastSuggestOpen = false;
+    sbFastHighlight = -1;
+    var box = $("sb-fast-suggest");
+    if (!box) return;
+    box.hidden = true;
+    box.innerHTML = "";
+    $("sb-fast-opp").setAttribute("aria-expanded", "false");
+  }
+
+  function renderSbFastSuggest() {
+    var box = $("sb-fast-suggest");
+    var items = sbFastOpponentChoices(sbFastDeck, $("sb-fast-opp").value);
+    if (!sbFastSuggestOpen || !items.length) {
+      closeSbFastSuggest();
+      return;
+    }
+    box.hidden = false;
+    $("sb-fast-opp").setAttribute("aria-expanded", "true");
+    box.innerHTML = items.map(function (item, i) {
+      var sel = i === sbFastHighlight ? "true" : "false";
+      var meta = item.kind === "guide" ? "Saved guide" : "Logged opponent";
+      return '<li role="option" data-name="' + escapeHtml(item.name) + '" aria-selected="' + sel + '"><span>' +
+        escapeHtml(item.name) + '</span><span class="meta">' + meta + "</span></li>";
+    }).join("");
+  }
+
+  function fillSbFastDeckSelect() {
+    var sel = $("sb-fast-deck");
+    var names = allConstructedDeckNames();
+    sel.innerHTML = names.length
+      ? names.map(function (n) {
+          return '<option value="' + escapeHtml(n) + '">' + escapeHtml(n) + "</option>";
+        }).join("")
+      : '<option value="">No Constructed decks yet</option>';
+    if (sbFastDeck && names.some(function (n) { return namesEqualArch(n, sbFastDeck); })) {
+      sel.value = names.filter(function (n) { return namesEqualArch(n, sbFastDeck); })[0];
+      sbFastDeck = sel.value;
+    } else if (names.length) {
+      sbFastDeck = names[0];
+      sel.value = sbFastDeck;
+    } else {
+      sbFastDeck = "";
+    }
+  }
+
+  function renderSbFastChips() {
+    var wrap = $("sb-fast-chips");
+    var guides = guidesForDeck(sbFastDeck);
+    if (!guides.length) {
+      wrap.innerHTML = "";
+      return;
+    }
+    wrap.innerHTML = guides.map(function (g) {
+      var on = sbFastChosenMatchup && namesEqualArch(sbFastChosenMatchup, g.matchup);
+      return '<button type="button" class="chip" data-guide="' + escapeHtml(g.matchup) + '" aria-pressed="' +
+        (on ? "true" : "false") + '">' + escapeHtml(g.matchup) + "</button>";
+    }).join("");
+  }
+
+  function openDecksForGuide(deckName) {
+    closeSbFast();
+    openDecksModal(deckName || sbFastDeck || "");
+    if (deckName || sbFastDeck) {
+      selectDeckInModal(deckName || sbFastDeck);
+      addSbRowInModal();
+    }
+  }
+
+  function renderSbFastBody() {
+    var body = $("sb-fast-body");
+    var names = allConstructedDeckNames();
+    if (!names.length) {
+      body.innerHTML = '<div class="sb-fast-empty"><strong>No Constructed decks yet</strong>Log a Constructed match or add a deck profile, then come back for sideboard swaps.</div>';
+      return;
+    }
+    var guides = guidesForDeck(sbFastDeck);
+    if (!guides.length) {
+      body.innerHTML = '<div class="sb-fast-empty"><strong>No sideboard guides for ' + escapeHtml(sbFastDeck) +
+        '</strong>Add a matchup guide for this deck, then reopen this view between games.' +
+        '<div style="margin-top:12px"><button type="button" class="btn btn-gold" id="btn-sb-fast-add-guide">Add a guide</button></div></div>';
+      return;
+    }
+    var resolved = resolveSideboardGuides(sbFastDeck, sbFastQuery, sbFastChosenMatchup);
+    if (resolved.status === "need-opp") {
+      body.innerHTML = '<div class="sb-fast-empty"><strong>Choose the opponent</strong>Tap a saved matchup above, or search for the archetype you are facing.</div>';
+      return;
+    }
+    if (resolved.status === "choose") {
+      body.innerHTML = '<div class="sb-fast-empty"><strong>Which guide is this?</strong>The name is close to more than one saved matchup, or it is only a partial match. Pick the guide that actually applies.</div>' +
+        '<div class="sb-fast-choice">' + resolved.guides.map(function (g) {
+          return '<button type="button" class="btn" data-guide="' + escapeHtml(g.matchup) + '">' + escapeHtml(g.matchup) + "</button>";
+        }).join("") + "</div>";
+      return;
+    }
+    if (resolved.status === "no-guide") {
+      body.innerHTML = '<div class="sb-fast-empty"><strong>No guide for ' + escapeHtml(sbFastQuery || "that opponent") +
+        '</strong>' + escapeHtml(sbFastDeck) + ' has guides for other matchups, but none that clearly match this name.' +
+        '<div style="margin-top:12px"><button type="button" class="btn btn-gold" id="btn-sb-fast-add-guide">Add a guide for this matchup</button></div></div>';
+      return;
+    }
+    var g = resolved.guides[0];
+    var ins = parseSideboardText(g.ins);
+    var outs = parseSideboardText(g.outs);
+    var totalsKnown = ins.ok && outs.ok;
+    var mismatch = totalsKnown && ins.total !== outs.total;
+    body.innerHTML =
+      '<div class="sb-callout-h"><strong>' + escapeHtml(sbFastDeck) + " vs " + escapeHtml(g.matchup) +
+      '</strong><span>Between games</span></div>' +
+      '<div class="sb-fast-plan">' +
+        '<div class="sb-fast-col in"><h4>Bring in</h4>' + renderParsedOrRaw(ins, "in") + "</div>" +
+        '<div class="sb-fast-col out"><h4>Take out</h4>' + renderParsedOrRaw(outs, "out") + "</div>" +
+      "</div>" +
+      '<div class="sb-fast-totals"><span>In: ' + (ins.ok ? ins.total : "—") +
+      "</span><span>Out: " + (outs.ok ? outs.total : "—") + "</span></div>" +
+      (mismatch ? '<div class="sb-fast-warn" role="status">In and out totals differ (' + ins.total + " in, " + outs.total + " out). Check the plan before shuffling.</div>" : "") +
+      (!ins.ok || !outs.ok ? '<p class="sb-notes">This guide could not be split into card lines, so the original text is shown in full.</p>' : "") +
+      (g.notes ? '<p class="sb-fast-notes">' + escapeHtml(g.notes) + "</p>" : "");
+  }
+
+  function renderSbFast() {
+    fillSbFastDeckSelect();
+    renderSbFastChips();
+    renderSbFastSuggest();
+    renderSbFastBody();
+  }
+
+  function openSbFast() {
+    sbFastDeck = mostRecentlyUsedConstructedDeck();
+    sbFastQuery = "";
+    sbFastChosenMatchup = "";
+    $("sb-fast-opp").value = "";
+    closeSbFastSuggest();
+    $("sb-fast-overlay").classList.add("on");
+    renderSbFast();
+    $("sb-fast-opp").focus();
+  }
+
+  function closeSbFast() {
+    $("sb-fast-overlay").classList.remove("on");
+    closeSbFastSuggest();
+  }
+
+  function chooseSbFastOpponent(name, fromGuide) {
+    sbFastQuery = String(name || "").trim();
+    $("sb-fast-opp").value = sbFastQuery;
+    sbFastChosenMatchup = fromGuide ? sbFastQuery : "";
+    if (!fromGuide) {
+      var resolved = resolveSideboardGuides(sbFastDeck, sbFastQuery, "");
+      if (resolved.status === "show") sbFastChosenMatchup = resolved.guides[0].matchup;
+    }
+    closeSbFastSuggest();
+    renderSbFast();
+  }
+
+  // --- What should I play? ---
+  var PLAY_PRIOR = 20;
+  var playAdvice = {
+    windowKind: "matches",
+    windowSize: 20,
+    matchType: "Bo1",
+    season: ""
+  };
+
+  function isoDaysAgo(days) {
+    var d = new Date();
+    d.setHours(12, 0, 0, 0);
+    d.setDate(d.getDate() - days);
+    var m = String(d.getMonth() + 1).padStart(2, "0");
+    var day = String(d.getDate()).padStart(2, "0");
+    return d.getFullYear() + "-" + m + "-" + day;
+  }
+
+  function shrinkWinRate(wins, n) {
+    return (wins + PLAY_PRIOR / 2) / (n + PLAY_PRIOR);
+  }
+
+  function deckEstimateSE(deck) {
+    var n = Math.max(1, (deck.matches || 0) + PLAY_PRIOR);
+    var p = deck.estimate;
+    if (p < 0.01) p = 0.01;
+    if (p > 0.99) p = 0.99;
+    return Math.sqrt(p * (1 - p) / n);
+  }
+
+  function estimatesTooClose(a, b) {
+    var gap = Math.abs(a.estimate - b.estimate);
+    var se = Math.sqrt(Math.pow(deckEstimateSE(a), 2) + Math.pow(deckEstimateSE(b), 2));
+    return gap < se;
+  }
+
+  function sideMatchups(withData, winning) {
+    return withData.filter(function (mu) {
+      return winning ? mu.wins > mu.losses : mu.losses > mu.wins;
+    }).sort(function (a, b) {
+      if (winning) return b.estimate - a.estimate || b.n - a.n;
+      return a.estimate - b.estimate || b.n - a.n;
+    }).slice(0, 2);
+  }
+
+  function playAdvicePool(opts) {
+    opts = opts || playAdvice;
+    return matches.filter(function (m) {
+      if (matchCategory(m) !== "Constructed") return false;
+      if (opts.season && (m.season || m.date.slice(0, 7)) !== opts.season) return false;
+      if (opts.matchType !== "combined" && m.matchType !== opts.matchType) return false;
+      return true;
+    });
+  }
+
+  function recentFieldMatches(opts) {
+    opts = opts || playAdvice;
+    var pool = chrono(playAdvicePool(opts));
+    if (opts.windowKind === "days") {
+      var from = isoDaysAgo(opts.windowSize);
+      return pool.filter(function (m) { return m.date >= from; });
+    }
+    return pool.slice(Math.max(0, pool.length - opts.windowSize));
+  }
+
+  function computePlayAdvice(opts) {
+    opts = Object.assign({}, playAdvice, opts || {});
+    var fieldMatches = recentFieldMatches(opts);
+    var recordPool = playAdvicePool(opts);
+    var fieldCounts = Object.create(null);
+    var fieldNames = Object.create(null);
+    fieldMatches.forEach(function (m) {
+      var name = String(m.oppDeck || "").trim() || "(unknown)";
+      var key = name.toLowerCase();
+      fieldCounts[key] = (fieldCounts[key] || 0) + 1;
+      if (!fieldNames[key]) fieldNames[key] = name;
+    });
+    var fieldTotal = fieldMatches.length;
+    var field = Object.keys(fieldCounts).map(function (k) {
+      return { key: k, name: fieldNames[k], count: fieldCounts[k], share: fieldTotal ? fieldCounts[k] / fieldTotal : 0 };
+    }).sort(function (a, b) { return b.count - a.count || a.name.localeCompare(b.name); });
+
+    var deckNames = allConstructedDeckNames();
+    var decks = deckNames.map(function (deckName) {
+      var deckKeyName = deckName.toLowerCase();
+      var vsFieldWins = 0, vsFieldN = 0, covered = 0;
+      var matchups = [];
+      field.forEach(function (opp) {
+        var recs = recordPool.filter(function (m) {
+          return String(m.myDeck || "").trim().toLowerCase() === deckKeyName &&
+            String(m.oppDeck || "").trim().toLowerCase() === opp.key;
+        });
+        var wins = recs.filter(function (m) { return m.result === "Win"; }).length;
+        var n = recs.length;
+        if (n) {
+          vsFieldWins += wins;
+          vsFieldN += n;
+          covered += opp.count;
+        }
+        matchups.push({
+          name: opp.name,
+          fieldCount: opp.count,
+          share: opp.share,
+          wins: wins,
+          losses: n - wins,
+          n: n,
+          estimate: n ? shrinkWinRate(wins, n) : 0.5
+        });
+      });
+      var estimate = 0.5;
+      if (fieldTotal) {
+        estimate = matchups.reduce(function (s, mu) { return s + mu.share * mu.estimate; }, 0);
+      }
+      var withData = matchups.filter(function (mu) { return mu.n > 0; });
+      var good = sideMatchups(withData, true);
+      var bad = sideMatchups(withData, false);
+      var coverage = fieldTotal ? covered / fieldTotal : 0;
+      var lowData = vsFieldN < 8 || coverage < 0.5;
+      return {
+        name: deckName,
+        wins: vsFieldWins,
+        losses: vsFieldN - vsFieldWins,
+        matches: vsFieldN,
+        estimate: estimate,
+        coverage: coverage,
+        coveredMatches: covered,
+        fieldTotal: fieldTotal,
+        lowData: lowData,
+        good: good,
+        bad: bad
+      };
+    });
+
+    decks.sort(function (a, b) {
+      if (a.lowData !== b.lowData) return a.lowData ? 1 : -1;
+      if (b.estimate !== a.estimate) return b.estimate - a.estimate;
+      if (b.matches !== a.matches) return b.matches - a.matches;
+      return a.name.localeCompare(b.name);
+    });
+
+    var ready = decks.filter(function (d) { return !d.lowData; });
+    var tooLittle = fieldTotal < 8 || !ready.length;
+    var winner = null;
+    var tiedDecks = [];
+    var tooClose = false;
+    if (!tooLittle) {
+      var leader = ready[0];
+      tiedDecks = ready.filter(function (d) { return estimatesTooClose(leader, d); });
+      if (tiedDecks.length > 1) tooClose = true;
+      else winner = leader;
+    }
+    return {
+      opts: opts,
+      fieldMatches: fieldTotal,
+      field: field,
+      decks: decks,
+      tooLittle: tooLittle,
+      tooClose: tooClose,
+      tiedDecks: tiedDecks,
+      winner: winner,
+      mixed: opts.matchType === "combined"
+    };
+  }
+
+  function fillPlaySeasonSelect() {
+    var sel = $("play-season");
+    var seasons = uniqueSorted(matches.map(function (m) { return m.season || m.date.slice(0, 7); }));
+    sel.innerHTML = '<option value="">All seasons</option>' + seasons.map(function (s) {
+      return '<option value="' + escapeHtml(s) + '">' + escapeHtml(s) + "</option>";
+    }).join("");
+    if (playAdvice.season && seasons.indexOf(playAdvice.season) !== -1) sel.value = playAdvice.season;
+    else {
+      playAdvice.season = "";
+      sel.value = "";
+    }
+  }
+
+  function formatPlayPct(x) {
+    return (Math.round(x * 1000) / 10).toFixed(1) + "%";
+  }
+
+  function renderPlayMatchups(list, label, emptyText) {
+    if (!list.length) return '<div class="play-mu">' + emptyText + "</div>";
+    return '<div class="play-mu"><b>' + label + ":</b> " + list.map(function (mu) {
+      return escapeHtml(mu.name) + " " + mu.wins + "–" + mu.losses + (mu.n < 5 ? " (small sample)" : "");
+    }).join(" · ") + "</div>";
+  }
+
+  function renderPlayAdvice() {
+    fillPlaySeasonSelect();
+    $("play-window").value = playAdvice.windowKind + ":" + playAdvice.windowSize;
+    $("play-format").value = playAdvice.matchType;
+    var result = computePlayAdvice(playAdvice);
+    var body = $("play-advice-body");
+    var windowLabel = playAdvice.windowKind === "days"
+      ? ("the last " + playAdvice.windowSize + " days")
+      : ("the last " + playAdvice.windowSize + " matches");
+    var formatLabel = playAdvice.matchType === "combined" ? "Bo1 and Bo3 together" : (playAdvice.matchType === "Bo3" ? "Best-of-Three" : "Best-of-One");
+    var seasonLabel = playAdvice.season ? playAdvice.season : "all seasons";
+    var html = "";
+    html += '<div class="play-banner info">This ranking covers <strong>' + result.fieldMatches + "</strong> Constructed match" +
+      (result.fieldMatches === 1 ? "" : "es") + " from " + windowLabel + " · " + formatLabel + " · " + escapeHtml(seasonLabel) +
+      ". Limited matches are excluded. Matchup records use your logged results in this same format and season.</div>";
+    if ($("flt-season").value) {
+      html += '<div class="play-banner info">The climb-stats season filter is set to ' + escapeHtml($("flt-season").value) +
+        ". This view started from that filter; you can change the season above.</div>";
+    }
+    if (result.mixed) {
+      html += '<div class="play-banner warn" role="status">Bo1 and Bo3 are mixed in this ranking. Those formats play differently, so treat the order as a rough combined view.</div>';
+    }
+    if (!result.fieldMatches) {
+      html += '<div class="play-empty"><strong>No recent Constructed matches</strong>Log some matches in this format, or widen the window, to see which deck fits what you have been facing.</div>';
+      body.innerHTML = html;
+      return;
+    }
+    if (result.tooLittle) {
+      html += '<div class="play-empty"><strong>Too little data to name a deck</strong>There are not enough logged results against this recent field to recommend a winner. Decks below are listed for reference only.</div>';
+    } else if (result.tooClose) {
+      html += '<div class="play-banner info">Too close to call: <strong>' +
+        result.tiedDecks.map(function (d) { return escapeHtml(d.name); }).join(", ") +
+        "</strong>. Their estimates are closer than the uncertainty from the logged sample sizes.</div>";
+    } else if (result.winner) {
+      html += '<div class="play-banner info">Best fit for this field: <strong>' + escapeHtml(result.winner.name) +
+        "</strong> · estimate " + formatPlayPct(result.winner.estimate) + ".</div>";
+    }
+    if (!result.decks.length) {
+      html += '<div class="play-empty"><strong>No active Constructed decks</strong>Retired decks stay hidden here. Log a match or add a deck profile to rank a list.</div>';
+      body.innerHTML = html;
+      return;
+    }
+    html += result.decks.map(function (d, idx) {
+      var lead = !result.tooLittle && !result.tooClose && result.winner && d.name === result.winner.name;
+      return '<article class="play-row' + (d.lowData ? " low" : "") + (lead ? " lead" : "") + '">' +
+        '<div class="play-row-h"><strong>' + (idx + 1) + ". " + escapeHtml(d.name) + "</strong>" +
+        '<span class="play-est">' + formatPlayPct(d.estimate) + "</span></div>" +
+        '<div class="play-meta">Logged record vs these opponents: ' + d.wins + "–" + d.losses + " · " + d.matches + " match" +
+        (d.matches === 1 ? "" : "es") + " · covers " + Math.round(d.coverage * 100) + "% of the recent field (" +
+        d.coveredMatches + "/" + d.fieldTotal + ")" +
+        (d.lowData ? ' · <span class="tag lowdata">Low data</span>' : "") + "</div>" +
+        '<div class="play-mus">' + renderPlayMatchups(d.good, "Better", "No winning matchups against this field.") + renderPlayMatchups(d.bad, "Worse", "No losing matchups against this field.") + "</div>" +
+      "</article>";
+    }).join("");
+    body.innerHTML = html;
+  }
+
+  function readPlayAdviceControls() {
+    var win = String($("play-window").value || "matches:20").split(":");
+    playAdvice.windowKind = win[0] === "days" ? "days" : "matches";
+    playAdvice.windowSize = Math.max(1, Number(win[1]) || 20);
+    var fmt = $("play-format").value;
+    playAdvice.matchType = fmt === "Bo3" || fmt === "combined" ? fmt : "Bo1";
+    playAdvice.season = $("play-season").value || "";
+  }
+
+  function openPlayAdvice() {
+    playAdvice.season = $("flt-season").value || "";
+    var typeFilter = $("flt-type").value;
+    if (typeFilter === "Bo1" || typeFilter === "Bo3") playAdvice.matchType = typeFilter;
+    else playAdvice.matchType = prefs.matchType === "Bo3" ? "Bo3" : "Bo1";
+    $("play-advice-overlay").classList.add("on");
+    renderPlayAdvice();
+    $("play-window").focus();
+  }
+
+  function closePlayAdvice() {
+    $("play-advice-overlay").classList.remove("on");
+  }
+
   function bind() {
     bindSeg($("f-type"), function (val) {
       form.matchType = val;
@@ -4281,6 +5177,10 @@
       }
       if (e.key === "Escape" && lookupSuggestOpen) {
         closeLookupSuggest();
+        e.preventDefault();
+      }
+      if (e.key === "Escape" && sbFastSuggestOpen) {
+        closeSbFastSuggest();
         e.preventDefault();
       }
     });
@@ -4380,6 +5280,94 @@
     $("btn-nudge-export").addEventListener("click", exportJSON);
     $("btn-nudge-dismiss").addEventListener("click", dismissBackupNudge);
     // Decks & Sideboards modal
+    function openSbFastFromUi() { openSbFast(); }
+    function openPlayAdviceFromUi() { openPlayAdvice(); }
+    $("btn-sb-fast-main").addEventListener("click", openSbFastFromUi);
+    $("btn-play-advice-main").addEventListener("click", openPlayAdviceFromUi);
+    $("btn-sb-fast-close").addEventListener("click", closeSbFast);
+    $("btn-play-advice-close").addEventListener("click", closePlayAdvice);
+    $("sb-fast-overlay").addEventListener("click", function (e) {
+      if (e.target === $("sb-fast-overlay")) closeSbFast();
+    });
+    $("play-advice-overlay").addEventListener("click", function (e) {
+      if (e.target === $("play-advice-overlay")) closePlayAdvice();
+    });
+    $("sb-fast-deck").addEventListener("change", function () {
+      sbFastDeck = $("sb-fast-deck").value;
+      sbFastChosenMatchup = "";
+      renderSbFast();
+    });
+    $("sb-fast-opp").addEventListener("input", function () {
+      sbFastQuery = $("sb-fast-opp").value;
+      sbFastChosenMatchup = "";
+      sbFastSuggestOpen = true;
+      sbFastHighlight = -1;
+      renderSbFastChips();
+      renderSbFastSuggest();
+      renderSbFastBody();
+    });
+    $("sb-fast-opp").addEventListener("focus", function () {
+      sbFastSuggestOpen = true;
+      renderSbFastSuggest();
+    });
+    $("sb-fast-opp").addEventListener("keydown", function (e) {
+      var items = sbFastOpponentChoices(sbFastDeck, $("sb-fast-opp").value);
+      if (e.key === "ArrowDown" && items.length) {
+        e.preventDefault();
+        sbFastSuggestOpen = true;
+        sbFastHighlight = Math.min(items.length - 1, (sbFastHighlight < 0 ? -1 : sbFastHighlight) + 1);
+        renderSbFastSuggest();
+      } else if (e.key === "ArrowUp" && items.length) {
+        e.preventDefault();
+        sbFastSuggestOpen = true;
+        sbFastHighlight = Math.max(0, (sbFastHighlight < 0 ? items.length : sbFastHighlight) - 1);
+        renderSbFastSuggest();
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        if (sbFastSuggestOpen && sbFastHighlight >= 0 && items[sbFastHighlight]) {
+          chooseSbFastOpponent(items[sbFastHighlight].name, items[sbFastHighlight].kind === "guide");
+        } else {
+          sbFastQuery = $("sb-fast-opp").value;
+          sbFastChosenMatchup = "";
+          closeSbFastSuggest();
+          renderSbFast();
+        }
+      }
+    });
+    $("sb-fast-suggest").addEventListener("mousedown", function (e) {
+      var li = e.target.closest("li[data-name]");
+      if (!li) return;
+      e.preventDefault();
+      var name = li.getAttribute("data-name");
+      var items = sbFastOpponentChoices(sbFastDeck, "");
+      var hit = items.filter(function (it) { return it.name === name; })[0];
+      chooseSbFastOpponent(name, hit && hit.kind === "guide");
+    });
+    $("sb-fast-chips").addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-guide]");
+      if (!btn) return;
+      chooseSbFastOpponent(btn.getAttribute("data-guide"), true);
+    });
+    $("sb-fast-body").addEventListener("click", function (e) {
+      var add = e.target.closest("#btn-sb-fast-add-guide");
+      if (add) {
+        openDecksForGuide(sbFastDeck);
+        return;
+      }
+      var pick = e.target.closest("[data-guide]");
+      if (pick) chooseSbFastOpponent(pick.getAttribute("data-guide"), true);
+    });
+    document.addEventListener("mousedown", function (e) {
+      if ($("sb-fast-overlay").classList.contains("on") && !$("sb-fast-opp").contains(e.target) && !$("sb-fast-suggest").contains(e.target)) {
+        closeSbFastSuggest();
+      }
+    });
+    ["play-window", "play-format", "play-season"].forEach(function (id) {
+      $(id).addEventListener("change", function () {
+        readPlayAdviceControls();
+        renderPlayAdvice();
+      });
+    });
     $("btn-decks").addEventListener("click", function () { openDecksModal(); });
     $("btn-decks-close").addEventListener("click", closeDecksModal);
     $("decks-overlay").addEventListener("click", function (e) {
@@ -4435,6 +5423,8 @@
       if ($("confirm-overlay").classList.contains("on")) return;
       if ($("decks-overlay").classList.contains("on")) closeDecksModal();
       else if ($("log-import-overlay").classList.contains("on")) closeLogImportModal();
+      else if ($("sb-fast-overlay").classList.contains("on")) closeSbFast();
+      else if ($("play-advice-overlay").classList.contains("on")) closePlayAdvice();
     });
   }
 
@@ -4474,6 +5464,12 @@
       clearLookup();
       renderAll();
     },
+    parseSideboardText: parseSideboardText,
+    resolveSideboardGuides: resolveSideboardGuides,
+    computePlayAdvice: computePlayAdvice,
+    mostRecentlyUsedConstructedDeck: mostRecentlyUsedConstructedDeck,
+    openSbFast: openSbFast,
+    openPlayAdvice: openPlayAdvice,
     lookup: function (query) {
       $("lookup-q").value = query == null ? "" : String(query);
       onLookupInput({ fromTyping: true, hideSuggest: false });
