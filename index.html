@@ -1662,7 +1662,7 @@
         <h3 id="play-advice-title">What should I play?</h3>
         <button type="button" class="btn btn-ghost" id="btn-play-advice-close">Close</button>
       </div>
-      <p class="play-explain" id="play-advice-explain">Each deck is scored from your logged results against the opponents you faced recently, weighted by how often those opponents appeared. Small samples are pulled toward 50%, and opponents you have not played count as even, so a 2–0 deck does not automatically beat a 30–20 deck.</p>
+      <p class="play-explain" id="play-advice-explain">Each deck is scored from your logged results against the opponents you faced recently, weighted by how often those opponents appeared. Small samples are pulled toward 50%, and opponents you have not played count as even, so a 2–0 deck does not automatically beat a 30–20 deck. If the top well-sampled decks are closer than one standard error of their sample sizes, the result is too close to call.</p>
       <div class="play-advice-controls">
         <div class="field">
           <label for="play-window">Recent window</label>
@@ -4851,6 +4851,29 @@
     return (wins + PLAY_PRIOR / 2) / (n + PLAY_PRIOR);
   }
 
+  function deckEstimateSE(deck) {
+    var n = Math.max(1, (deck.matches || 0) + PLAY_PRIOR);
+    var p = deck.estimate;
+    if (p < 0.01) p = 0.01;
+    if (p > 0.99) p = 0.99;
+    return Math.sqrt(p * (1 - p) / n);
+  }
+
+  function estimatesTooClose(a, b) {
+    var gap = Math.abs(a.estimate - b.estimate);
+    var se = Math.sqrt(Math.pow(deckEstimateSE(a), 2) + Math.pow(deckEstimateSE(b), 2));
+    return gap < se;
+  }
+
+  function sideMatchups(withData, winning) {
+    return withData.filter(function (mu) {
+      return winning ? mu.wins > mu.losses : mu.losses > mu.wins;
+    }).sort(function (a, b) {
+      if (winning) return b.estimate - a.estimate || b.n - a.n;
+      return a.estimate - b.estimate || b.n - a.n;
+    }).slice(0, 2);
+  }
+
   function playAdvicePool(opts) {
     opts = opts || playAdvice;
     return matches.filter(function (m) {
@@ -4920,8 +4943,8 @@
         estimate = matchups.reduce(function (s, mu) { return s + mu.share * mu.estimate; }, 0);
       }
       var withData = matchups.filter(function (mu) { return mu.n > 0; });
-      var good = withData.slice().sort(function (a, b) { return b.estimate - a.estimate || b.n - a.n; }).slice(0, 2);
-      var bad = withData.slice().sort(function (a, b) { return a.estimate - b.estimate || b.n - a.n; }).slice(0, 2);
+      var good = sideMatchups(withData, true);
+      var bad = sideMatchups(withData, false);
       var coverage = fieldTotal ? covered / fieldTotal : 0;
       var lowData = vsFieldN < 8 || coverage < 0.5;
       return {
@@ -4948,13 +4971,23 @@
 
     var ready = decks.filter(function (d) { return !d.lowData; });
     var tooLittle = fieldTotal < 8 || !ready.length;
-    var winner = tooLittle ? null : ready[0];
+    var winner = null;
+    var tiedDecks = [];
+    var tooClose = false;
+    if (!tooLittle) {
+      var leader = ready[0];
+      tiedDecks = ready.filter(function (d) { return estimatesTooClose(leader, d); });
+      if (tiedDecks.length > 1) tooClose = true;
+      else winner = leader;
+    }
     return {
       opts: opts,
       fieldMatches: fieldTotal,
       field: field,
       decks: decks,
       tooLittle: tooLittle,
+      tooClose: tooClose,
+      tiedDecks: tiedDecks,
       winner: winner,
       mixed: opts.matchType === "combined"
     };
@@ -4977,10 +5010,10 @@
     return (Math.round(x * 1000) / 10).toFixed(1) + "%";
   }
 
-  function renderPlayMatchups(list, label) {
-    if (!list.length) return '<div class="play-mu">' + label + ": no logged games vs this field yet.</div>";
+  function renderPlayMatchups(list, label, emptyText) {
+    if (!list.length) return '<div class="play-mu">' + emptyText + "</div>";
     return '<div class="play-mu"><b>' + label + ":</b> " + list.map(function (mu) {
-      return escapeHtml(mu.name) + " " + mu.wins + "–" + mu.losses;
+      return escapeHtml(mu.name) + " " + mu.wins + "–" + mu.losses + (mu.n < 5 ? " (small sample)" : "");
     }).join(" · ") + "</div>";
   }
 
@@ -5013,6 +5046,10 @@
     }
     if (result.tooLittle) {
       html += '<div class="play-empty"><strong>Too little data to name a deck</strong>There are not enough logged results against this recent field to recommend a winner. Decks below are listed for reference only.</div>';
+    } else if (result.tooClose) {
+      html += '<div class="play-banner info">Too close to call: <strong>' +
+        result.tiedDecks.map(function (d) { return escapeHtml(d.name); }).join(", ") +
+        "</strong>. Their estimates are closer than the uncertainty from the logged sample sizes.</div>";
     } else if (result.winner) {
       html += '<div class="play-banner info">Best fit for this field: <strong>' + escapeHtml(result.winner.name) +
         "</strong> · estimate " + formatPlayPct(result.winner.estimate) + ".</div>";
@@ -5023,7 +5060,7 @@
       return;
     }
     html += result.decks.map(function (d, idx) {
-      var lead = !result.tooLittle && result.winner && d.name === result.winner.name;
+      var lead = !result.tooLittle && !result.tooClose && result.winner && d.name === result.winner.name;
       return '<article class="play-row' + (d.lowData ? " low" : "") + (lead ? " lead" : "") + '">' +
         '<div class="play-row-h"><strong>' + (idx + 1) + ". " + escapeHtml(d.name) + "</strong>" +
         '<span class="play-est">' + formatPlayPct(d.estimate) + "</span></div>" +
@@ -5031,7 +5068,7 @@
         (d.matches === 1 ? "" : "es") + " · covers " + Math.round(d.coverage * 100) + "% of the recent field (" +
         d.coveredMatches + "/" + d.fieldTotal + ")" +
         (d.lowData ? ' · <span class="tag lowdata">Low data</span>' : "") + "</div>" +
-        '<div class="play-mus">' + renderPlayMatchups(d.good, "Better") + renderPlayMatchups(d.bad, "Worse") + "</div>" +
+        '<div class="play-mus">' + renderPlayMatchups(d.good, "Better", "No winning matchups against this field.") + renderPlayMatchups(d.bad, "Worse", "No losing matchups against this field.") + "</div>" +
       "</article>";
     }).join("");
     body.innerHTML = html;
